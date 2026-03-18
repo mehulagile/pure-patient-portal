@@ -1,10 +1,11 @@
 import React from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from "react-router-dom";
 import Sidebar from "./components/Sidebar";
-import LoginPage from "./app/login/page";
-import DashboardPage from "./app/dashboard/page";
-import InsightsPage from "./app/dashboard/insights/page";
-import LabsPage from "./app/dashboard/labs/page";
+import LoginPage from "./pages/Login";
+import DashboardPage from "./pages/Dashboard";
+import InsightsPage from "./pages/Insights";
+import LabsPage from "./pages/Labs";
+import MessagesPage from "./pages/Messages";
 
 const DashboardLayout = () => {
   return (
@@ -29,7 +30,11 @@ function App() {
           <Route index element={<DashboardPage />} />
           <Route path="insights" element={<InsightsPage />} />
           <Route path="labs" element={<LabsPage />} />
+          <Route path="messages" element={<MessagesPage />} />
         </Route>
+        {/* Redirect /messages to /dashboard/messages for consistency if needed, 
+            or just keep it under dashboard. The layout expects it under dashboard. */}
+        <Route path="/messages" element={<Navigate to="/dashboard/messages" replace />} />
       </Routes>
     </Router>
   );

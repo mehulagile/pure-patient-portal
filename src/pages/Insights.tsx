@@ -5,7 +5,8 @@ import InsightCard from "@/components/InsightCard";
 export default function InsightsPage() {
   const sorted = [...insights].sort((a, b) => {
     const priorityOrder = { high: 0, medium: 1, low: 2 };
-    return priorityOrder[a.priority] - priorityOrder[b.priority];
+    return (priorityOrder[a.priority as keyof typeof priorityOrder] ?? 2) - 
+           (priorityOrder[b.priority as keyof typeof priorityOrder] ?? 2);
   });
 
   return (
