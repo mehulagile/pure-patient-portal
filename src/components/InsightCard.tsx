@@ -1,14 +1,13 @@
-"use client";
-
 import { useState } from "react";
 import { AlertTriangle, TrendingUp, CheckCircle, Lightbulb, ChevronDown, ChevronUp } from "lucide-react";
 import type { HealthInsight } from "@/data/aiInsights";
+import { COLORS } from "@/lib/colors";
 
 const categoryConfig = {
-  alert: { icon: AlertTriangle, color: "#f87171", bg: "rgba(248,113,113,0.1)", label: "Attention Needed" },
-  improvement: { icon: TrendingUp, color: "#34d399", bg: "rgba(52,211,153,0.1)", label: "Improving" },
-  stable: { icon: CheckCircle, color: "#60a5fa", bg: "rgba(96,165,250,0.1)", label: "Stable" },
-  recommendation: { icon: Lightbulb, color: "#C8DFD6", bg: "rgba(212,185,104,0.1)", label: "Recommendation" },
+  alert: { icon: AlertTriangle, color: COLORS.error, bg: "rgba(248,113,113,0.1)", label: "Attention Needed" },
+  improvement: { icon: TrendingUp, color: COLORS.success, bg: "rgba(52,211,153,0.1)", label: "Improving" },
+  stable: { icon: CheckCircle, color: COLORS.info, bg: "rgba(96,165,250,0.1)", label: "Stable" },
+  recommendation: { icon: Lightbulb, color: COLORS.primary, bg: COLORS.primaryLight, label: "Recommendation" },
 };
 
 export default function InsightCard({ insight }: { insight: HealthInsight }) {
@@ -39,16 +38,16 @@ export default function InsightCard({ insight }: { insight: HealthInsight }) {
             </span>
             {insight.priority === "high" && (
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider"
-                style={{ background: "rgba(248,113,113,0.15)", color: "#f87171" }}>
+                style={{ background: "rgba(248,113,113,0.15)", color: COLORS.error }}>
                 Priority
               </span>
             )}
           </div>
 
-          <h3 className="text-sm font-semibold mt-2" style={{ color: "#e2e8f0" }}>
+          <h3 className="text-sm font-semibold mt-2" style={{ color: COLORS.textLight }}>
             {insight.title}
           </h3>
-          <p className="text-sm mt-1 leading-relaxed" style={{ color: "#a8b2c4" }}>
+          <p className="text-sm mt-1 leading-relaxed" style={{ color: COLORS.textAlt }}>
             {insight.summary}
           </p>
 
@@ -62,7 +61,7 @@ export default function InsightCard({ insight }: { insight: HealthInsight }) {
                   <span
                     key={test}
                     className="text-[11px] px-2.5 py-1 rounded-lg"
-                    style={{ background: "rgba(201,168,76,0.08)", color: "#C8DFD6", border: "1px solid rgba(201,168,76,0.15)" }}
+                    style={{ background: COLORS.primaryLight, color: COLORS.primary, border: `1px solid ${COLORS.primaryMedium}` }}
                   >
                     {test}
                   </span>
@@ -72,7 +71,7 @@ export default function InsightCard({ insight }: { insight: HealthInsight }) {
           )}
 
           <div className="flex justify-center mt-3">
-            {expanded ? <ChevronUp size={14} style={{ color: "#8b95a8" }} /> : <ChevronDown size={14} style={{ color: "#8b95a8" }} />}
+            {expanded ? <ChevronUp size={14} style={{ color: COLORS.textMuted }} /> : <ChevronDown size={14} style={{ color: COLORS.textMuted }} />}
           </div>
         </div>
       </div>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Search, Filter, Download } from "lucide-react";
 import { labPanels, getLatestResults } from "@/data/mockLabs";
 import LabCard from "@/components/LabCard";
+import { COLORS } from "@/lib/colors";
 
 const categories = ["all", ...labPanels.map((p) => p.category)];
 const categoryLabels: Record<string, string> = {
@@ -31,14 +32,14 @@ export default function LabsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold" style={{ color: "#e2e8f0" }}>Lab Results</h1>
-          <p className="text-sm mt-1" style={{ color: "#8b95a8" }}>
+          <h1 className="text-2xl font-bold" style={{ color: COLORS.textLight }}>Lab Results</h1>
+          <p className="text-sm mt-1" style={{ color: COLORS.textMuted }}>
             {latestResults.length} biomarkers tracked · Last drawn March 10, 2026
           </p>
         </div>
         <button
           className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-medium self-start"
-          style={{ background: "rgba(201,168,76,0.1)", color: "#C8DFD6", border: "1px solid rgba(201,168,76,0.2)" }}
+          style={{ background: COLORS.primaryLight, color: COLORS.primary, border: `1px solid ${COLORS.primaryMedium}` }}
         >
           <Download size={14} />
           Export PDF
@@ -48,14 +49,14 @@ export default function LabsPage() {
       {/* Search & filter */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2" style={{ color: "#8b95a8" }} />
+          <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2" style={{ color: COLORS.textMuted }} />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search biomarkers..."
             className="w-full rounded-xl pl-11 pr-4 py-3 text-sm outline-none"
-            style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "#e2e8f0" }}
+            style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: COLORS.textLight }}
           />
         </div>
       </div>
@@ -71,8 +72,8 @@ export default function LabsPage() {
               className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all"
               style={
                 activeCategory === cat
-                  ? { background: "rgba(201,168,76,0.15)", color: "#C8DFD6", border: "1px solid rgba(201,168,76,0.3)" }
-                  : { background: "rgba(255,255,255,0.03)", color: "#8b95a8", border: "1px solid rgba(255,255,255,0.06)" }
+                  ? { background: COLORS.primaryLight, color: COLORS.primary, border: `1px solid ${COLORS.primaryMedium}` }
+                  : { background: "rgba(255,255,255,0.03)", color: COLORS.textMuted, border: "1px solid rgba(255,255,255,0.06)" }
               }
             >
               {panel && <span>{panel.icon}</span>}
@@ -91,8 +92,8 @@ export default function LabsPage() {
 
       {filtered.length === 0 && (
         <div className="text-center py-16">
-          <Filter size={32} className="mx-auto mb-3" style={{ color: "#8b95a8" }} />
-          <p className="text-sm" style={{ color: "#8b95a8" }}>No results match your filters</p>
+          <Filter size={32} className="mx-auto mb-3" style={{ color: COLORS.textMuted }} />
+          <p className="text-sm" style={{ color: COLORS.textMuted }}>No results match your filters</p>
         </div>
       )}
     </div>

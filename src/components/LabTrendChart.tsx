@@ -1,5 +1,3 @@
-"use client";
-
 import { useMemo } from "react";
 import {
   ResponsiveContainer,
@@ -11,7 +9,8 @@ import {
   ReferenceLine,
   CartesianGrid,
 } from "recharts";
-import { getTestHistory, type LabResult } from "@/data/mockLabs";
+import { getTestHistory } from "@/data/mockLabs";
+import { COLORS } from "@/lib/colors";
 
 interface LabTrendChartProps {
   testName: string;
@@ -41,7 +40,7 @@ export default function LabTrendChart({ testName, height = 200, showRangeLines =
 
   const latestStatus = data[data.length - 1]?.status;
   const lineColor =
-    latestStatus === "normal" ? "#ADC9BF" : latestStatus === "critical" ? "#885662" : latestStatus === "high" ? "#C8DFD6" : "#ADC9BF";
+    latestStatus === "normal" ? COLORS.primary : latestStatus === "critical" ? COLORS.error : latestStatus === "high" ? COLORS.warning : COLORS.primary;
   const gradientId = `gradient-${testName.replace(/\s/g, "-")}`;
 
   return (
@@ -54,24 +53,24 @@ export default function LabTrendChart({ testName, height = 200, showRangeLines =
           </linearGradient>
         </defs>
         <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-        <XAxis dataKey="date" tick={{ fill: "#8b95a8", fontSize: 11 }} axisLine={false} tickLine={false} />
-        <YAxis domain={[minVal, maxVal]} tick={{ fill: "#8b95a8", fontSize: 11 }} axisLine={false} tickLine={false} />
+        <XAxis dataKey="date" tick={{ fill: COLORS.textMuted, fontSize: 11 }} axisLine={false} tickLine={false} />
+        <YAxis domain={[minVal, maxVal]} tick={{ fill: COLORS.textMuted, fontSize: 11 }} axisLine={false} tickLine={false} />
         <Tooltip
           contentStyle={{
             background: "rgba(26, 26, 26, 0.95)",
-            border: "1px solid rgba(173, 201, 191, 0.2)",
+            border: `1px solid ${COLORS.primaryLight}`,
             borderRadius: 12,
-            color: "#FFEEE9",
+            color: COLORS.pearlWhite,
             fontSize: 13,
             padding: "10px 14px",
           }}
-          labelStyle={{ color: "#ADC9BF", fontWeight: 600, marginBottom: 4 }}
+          labelStyle={{ color: COLORS.primary, fontWeight: 600, marginBottom: 4 }}
           formatter={(value) => [String(value), testName]}
         />
         {showRangeLines && (
           <>
-            <ReferenceLine y={normalMax} stroke="rgba(173,201,191,0.3)" strokeDasharray="6 4" label="" />
-            <ReferenceLine y={normalMin} stroke="rgba(173,201,191,0.3)" strokeDasharray="6 4" label="" />
+            <ReferenceLine y={normalMax} stroke={COLORS.primaryLight} strokeDasharray="6 4" label="" />
+            <ReferenceLine y={normalMin} stroke={COLORS.primaryLight} strokeDasharray="6 4" label="" />
           </>
         )}
         <Area
@@ -80,8 +79,8 @@ export default function LabTrendChart({ testName, height = 200, showRangeLines =
           stroke={lineColor}
           strokeWidth={2.5}
           fill={`url(#${gradientId})`}
-          dot={{ fill: lineColor, stroke: "#111111", strokeWidth: 2, r: 4 }}
-          activeDot={{ fill: lineColor, stroke: "#ADC9BF", strokeWidth: 2, r: 6 }}
+          dot={{ fill: lineColor, stroke: COLORS.pureBlack, strokeWidth: 2, r: 4 }}
+          activeDot={{ fill: lineColor, stroke: COLORS.primary, strokeWidth: 2, r: 6 }}
         />
       </AreaChart>
     </ResponsiveContainer>

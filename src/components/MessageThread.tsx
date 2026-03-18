@@ -1,9 +1,8 @@
-"use client";
-
 import { useState } from "react";
 import { Send, Paperclip, Shield } from "lucide-react";
 import { messages, careTeam, type Message } from "@/data/mockMessages";
 import { patient } from "@/data/mockLabs";
+import { COLORS } from "@/lib/colors";
 
 export default function MessageThread() {
   const [newMessage, setNewMessage] = useState("");
@@ -46,7 +45,7 @@ export default function MessageThread() {
     <div className="flex flex-col h-full">
       {/* Care team */}
       <div className="px-4 sm:px-6 py-4" style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
-        <h3 className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: "#8b95a8" }}>
+        <h3 className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: COLORS.textMuted }}>
           Your Care Team
         </h3>
         <div className="flex gap-3 overflow-x-auto pb-2">
@@ -55,16 +54,16 @@ export default function MessageThread() {
               <div className="relative">
                 <div
                   className="w-11 h-11 rounded-full flex items-center justify-center text-xs font-bold"
-                  style={{ background: "linear-gradient(135deg, #1e2d56, #2a3d6e)", color: "#C8DFD6", border: "1px solid rgba(201,168,76,0.2)" }}
+                  style={{ background: "linear-gradient(135deg, #1e2d56, #2a3d6e)", color: COLORS.primary, border: `1px solid ${COLORS.primaryLight}` }}
                 >
                   {member.avatarInitials}
                 </div>
                 <div
                   className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2"
-                  style={{ borderColor: "#0f1629", background: member.available ? "#34d399" : "#8b95a8" }}
+                  style={{ borderColor: COLORS.pureBlack, background: member.available ? COLORS.success : COLORS.textMuted }}
                 />
               </div>
-              <span className="text-[10px] text-center max-w-[60px] truncate" style={{ color: "#a8b2c4" }}>
+              <span className="text-[10px] text-center max-w-[60px] truncate" style={{ color: COLORS.textAlt }}>
                 {member.name.split(" ")[0]}
               </span>
             </div>
@@ -82,17 +81,17 @@ export default function MessageThread() {
                 {!isPatient && (
                   <div
                     className="w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0"
-                    style={{ background: "linear-gradient(135deg, #1e2d56, #2a3d6e)", color: "#C8DFD6" }}
+                    style={{ background: "linear-gradient(135deg, #1e2d56, #2a3d6e)", color: COLORS.primary }}
                   >
                     {getInitials(msg.senderName)}
                   </div>
                 )}
                 <div>
                   <div className={`flex items-center gap-2 mb-1 ${isPatient ? "justify-end" : ""}`}>
-                    <span className="text-xs font-medium" style={{ color: isPatient ? "#C8DFD6" : "#a8b2c4" }}>
+                    <span className="text-xs font-medium" style={{ color: isPatient ? COLORS.primary : COLORS.textAlt }}>
                       {isPatient ? "You" : msg.senderName}
                     </span>
-                    <span className="text-[10px]" style={{ color: "#8b95a8" }}>
+                    <span className="text-[10px]" style={{ color: COLORS.textMuted }}>
                       {formatTime(msg.timestamp)}
                     </span>
                   </div>
@@ -100,8 +99,8 @@ export default function MessageThread() {
                     className="rounded-2xl px-4 py-3 text-sm leading-relaxed"
                     style={
                       isPatient
-                        ? { background: "rgba(201,168,76,0.1)", color: "#e2e8f0", border: "1px solid rgba(201,168,76,0.15)" }
-                        : { background: "rgba(255,255,255,0.04)", color: "#c8d0e0", border: "1px solid rgba(255,255,255,0.06)" }
+                        ? { background: COLORS.primaryLight, color: COLORS.textLight, border: `1px solid ${COLORS.primaryMedium}` }
+                        : { background: "rgba(255,255,255,0.04)", color: COLORS.textLight, border: "1px solid rgba(255,255,255,0.06)" }
                     }
                   >
                     {msg.content}
@@ -116,13 +115,13 @@ export default function MessageThread() {
       {/* Input */}
       <div className="px-4 sm:px-6 py-4" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
         <div className="flex items-center gap-2 mb-2">
-          <Shield size={12} style={{ color: "#34d399" }} />
-          <span className="text-[10px]" style={{ color: "#8b95a8" }}>
+          <Shield size={12} style={{ color: COLORS.success }} />
+          <span className="text-[10px]" style={{ color: COLORS.textMuted }}>
             End-to-end encrypted · HIPAA compliant
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <button className="p-2.5 rounded-xl transition-colors hover:bg-white/5" style={{ color: "#8b95a8" }}>
+          <button className="p-2.5 rounded-xl transition-colors hover:bg-white/5" style={{ color: COLORS.textMuted }}>
             <Paperclip size={18} />
           </button>
           <input
@@ -132,15 +131,15 @@ export default function MessageThread() {
             onKeyDown={(e) => e.key === "Enter" && handleSend()}
             placeholder="Type a message..."
             className="flex-1 rounded-xl px-4 py-3 text-sm outline-none"
-            style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "#e2e8f0" }}
+            style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: COLORS.textLight }}
           />
           <button
             onClick={handleSend}
             disabled={!newMessage.trim()}
             className="p-2.5 rounded-xl transition-all"
             style={{
-              background: newMessage.trim() ? "linear-gradient(135deg, #ADC9BF, #C8DFD6)" : "rgba(255,255,255,0.04)",
-              color: newMessage.trim() ? "#111111" : "#8b95a8",
+              background: newMessage.trim() ? COLORS.primary : "rgba(255,255,255,0.04)",
+              color: newMessage.trim() ? COLORS.pureBlack : COLORS.textMuted,
             }}
           >
             <Send size={18} />

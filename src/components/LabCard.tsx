@@ -1,9 +1,8 @@
-"use client";
-
 import { useState } from "react";
 import { ChevronDown, ChevronUp, TrendingUp, TrendingDown, Minus } from "lucide-react";
 import LabTrendChart from "./LabTrendChart";
 import { type LabResult, getTestHistory } from "@/data/mockLabs";
+import { COLORS } from "@/lib/colors";
 
 interface LabCardProps {
   result: LabResult;
@@ -17,10 +16,10 @@ export default function LabCard({ result }: LabCardProps) {
   const change = prevResult ? ((result.value - prevResult.value) / prevResult.value) * 100 : 0;
 
   const statusColor = {
-    normal: "#34d399",
-    high: "#f87171",
-    low: "#fbbf24",
-    critical: "#f87171",
+    normal: COLORS.success,
+    high: COLORS.error,
+    low: COLORS.warning,
+    critical: COLORS.error,
   }[result.status];
 
   const statusLabel = {
@@ -45,14 +44,14 @@ export default function LabCard({ result }: LabCardProps) {
       {/* Header row */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
-          <h3 className="text-sm font-semibold" style={{ color: "#e2e8f0" }}>
+          <h3 className="text-sm font-semibold" style={{ color: COLORS.textLight }}>
             {result.testName}
           </h3>
           <div className="flex items-center gap-2 mt-1.5 flex-wrap">
             <span className="text-2xl font-bold" style={{ color: statusColor }}>
               {result.value}
             </span>
-            <span className="text-xs" style={{ color: "#8b95a8" }}>
+            <span className="text-xs" style={{ color: COLORS.textMuted }}>
               {result.unit}
             </span>
           </div>
@@ -69,7 +68,7 @@ export default function LabCard({ result }: LabCardProps) {
 
           {/* Trend indicator */}
           {prevResult && (
-            <div className="flex items-center gap-1 text-xs" style={{ color: change > 0 ? "#fb923c" : change < 0 ? "#34d399" : "#8b95a8" }}>
+            <div className="flex items-center gap-1 text-xs" style={{ color: change > 0 ? COLORS.warning : change < 0 ? COLORS.success : COLORS.textMuted }}>
               {change > 2 ? <TrendingUp size={14} /> : change < -2 ? <TrendingDown size={14} /> : <Minus size={14} />}
               <span>{change > 0 ? "+" : ""}{change.toFixed(1)}%</span>
             </div>
@@ -79,7 +78,7 @@ export default function LabCard({ result }: LabCardProps) {
 
       {/* Range bar */}
       <div className="mt-3">
-        <div className="flex justify-between text-[10px] mb-1" style={{ color: "#8b95a8" }}>
+        <div className="flex justify-between text-[10px] mb-1" style={{ color: COLORS.textMuted }}>
           <span>{result.normalMin}</span>
           <span>Reference Range</span>
           <span>{result.normalMax}</span>
@@ -99,7 +98,7 @@ export default function LabCard({ result }: LabCardProps) {
             className="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full border-2"
             style={{
               background: statusColor,
-              borderColor: "#0f1629",
+              borderColor: COLORS.pureBlack,
               left: `${Math.min(97, Math.max(3, ((result.value - result.normalMin * 0.5) / (result.normalMax * 1.5 - result.normalMin * 0.5)) * 100))}%`,
               transform: "translate(-50%, -50%)",
             }}
@@ -111,10 +110,10 @@ export default function LabCard({ result }: LabCardProps) {
       {expanded && (
         <div className="mt-4 pt-4" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-medium" style={{ color: "#C8DFD6" }}>
+            <span className="text-xs font-medium" style={{ color: COLORS.primary }}>
               12-Month Trend
             </span>
-            <span className="text-[10px]" style={{ color: "#8b95a8" }}>
+            <span className="text-[10px]" style={{ color: COLORS.textMuted }}>
               {history.length} data points
             </span>
           </div>
@@ -125,9 +124,9 @@ export default function LabCard({ result }: LabCardProps) {
       {/* Expand indicator */}
       <div className="flex justify-center mt-2">
         {expanded ? (
-          <ChevronUp size={16} style={{ color: "#8b95a8" }} />
+          <ChevronUp size={16} style={{ color: COLORS.textMuted }} />
         ) : (
-          <ChevronDown size={16} style={{ color: "#8b95a8" }} />
+          <ChevronDown size={16} style={{ color: COLORS.textMuted }} />
         )}
       </div>
     </div>

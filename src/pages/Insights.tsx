@@ -1,6 +1,7 @@
 import { Sparkles } from "lucide-react";
 import { insights } from "@/data/aiInsights";
 import InsightCard from "@/components/InsightCard";
+import { COLORS } from "@/lib/colors";
 
 export default function InsightsPage() {
   const sorted = [...insights].sort((a, b) => {
@@ -14,10 +15,10 @@ export default function InsightsPage() {
       {/* Header */}
       <div>
         <div className="flex items-center gap-3 mb-1">
-          <Sparkles size={24} style={{ color: "#C8DFD6" }} />
-          <h1 className="text-2xl font-bold" style={{ color: "#e2e8f0" }}>AI Health Insights</h1>
+          <Sparkles size={24} style={{ color: COLORS.primary }} />
+          <h1 className="text-2xl font-bold" style={{ color: COLORS.textLight }}>AI Health Insights</h1>
         </div>
-        <p className="text-sm" style={{ color: "#8b95a8" }}>
+        <p className="text-sm" style={{ color: COLORS.textMuted }}>
           Personalized analysis based on your lab trends and health data
         </p>
       </div>
@@ -28,7 +29,7 @@ export default function InsightsPage() {
           style={{ background: "rgba(96,165,250,0.1)" }}>
           <span className="text-xs">ℹ️</span>
         </div>
-        <p className="text-xs leading-relaxed" style={{ color: "#a8b2c4" }}>
+        <p className="text-xs leading-relaxed" style={{ color: COLORS.textAlt }}>
           These insights are AI-generated based on your lab results and trends. They are for informational
           purposes only and do not replace medical advice. Always consult your PURE physician before making
           changes to your health protocol.
