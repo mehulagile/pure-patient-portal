@@ -16,13 +16,13 @@ A luxury patient portal built for PURE Executive Health & Wellness. Designed wit
 
 | Layer | Choice |
 |-------|--------|
-| Framework | Next.js 16 (App Router) |
+| Framework | React 19 (Vite) |
 | Language | TypeScript |
 | Styling | Tailwind CSS v4 |
+| Routing | React Router 7 |
 | Charts | Recharts |
 | Icons | Lucide React |
 | Auth (Phase 2) | Supabase |
-| Hosting | Vercel |
 
 ## Getting Started
 
@@ -34,47 +34,35 @@ npm install
 npm run dev
 
 # Open in browser
-open http://localhost:3000
+open http://localhost:5173
 ```
-
-## Deploying to Vercel
-
-```bash
-# Install Vercel CLI
-npm i -g vercel
-
-# Deploy
-vercel
-```
-
-Or connect the GitHub repo at [vercel.com/new](https://vercel.com/new).
 
 ## Project Structure
 
 ```
 src/
-├── app/
-│   ├── login/page.tsx          # Login screen
-│   ├── dashboard/
-│   │   ├── page.tsx            # Main dashboard
-│   │   ├── labs/page.tsx       # Lab results browser
-│   │   ├── insights/page.tsx   # AI health insights
-│   │   └── layout.tsx          # Dashboard shell + sidebar
-│   └── messages/
-│       ├── page.tsx            # Secure messaging
-│       └── layout.tsx          # Messages shell
-├── components/
-│   ├── Sidebar.tsx             # Navigation sidebar
-│   ├── LabCard.tsx             # Individual lab result card
-│   ├── LabTrendChart.tsx       # Recharts trend visualization
-│   ├── InsightCard.tsx         # AI insight card
-│   └── MessageThread.tsx       # Message conversation UI
-├── data/
-│   ├── mockLabs.ts             # Mock lab data + types
-│   ├── mockMessages.ts         # Mock messaging data
-│   └── aiInsights.ts           # Mock AI insights
-└── lib/
-    └── supabase.ts             # Supabase client (Phase 2)
+├── components/         # Shared UI components
+│   ├── Sidebar.tsx
+│   ├── LabCard.tsx
+│   ├── LabTrendChart.tsx
+│   ├── InsightCard.tsx
+│   └── MessageThread.tsx
+├── data/              # Mock data and types
+│   ├── mockLabs.ts
+│   ├── mockMessages.ts
+│   └── aiInsights.ts
+├── lib/               # Utility functions and clients
+│   └── supabase.ts
+├── pages/             # Route components
+│   ├── Login.tsx
+│   ├── Dashboard.tsx
+│   ├── Labs.tsx
+│   ├── Insights.tsx
+│   └── Messages.tsx
+├── styles/            # Global styling
+│   └── globals.css
+├── App.tsx            # Main routing logic
+└── main.tsx           # Application entry point
 ```
 
 ## Phase 2 Roadmap
