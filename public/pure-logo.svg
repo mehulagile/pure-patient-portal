@@ -1,0 +1,10 @@
+<svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Clean circular background with PURE brand jade green -->
+  <circle cx="60" cy="60" r="55" fill="#365956"/>
+  
+  <!-- Simple elegant "P" lettermark in white -->
+  <text x="60" y="80" font-family="Arial, sans-serif" font-size="60" font-weight="700" fill="#FFEEE9" text-anchor="middle">P</text>
+  
+  <!-- Subtle accent ring in soft sage -->
+  <circle cx="60" cy="60" r="55" fill="none" stroke="#ADC9BF" stroke-width="2" opacity="0.5"/>
+</svg>

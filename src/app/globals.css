@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* PURE Brand Colors */
+  --color-jade-green: #365956;
+  --color-jade-dark: #2a4542;
+  --color-jade-darker: #1f3330;
+  --color-soft-sage: #ADC9BF;
+  --color-sage-light: #C8DFD6;
+  --color-sage-dark: #8FB5A8;
+  --color-blue-steel: #7D8A9C;
+  --color-silver-lilac: #C3C0C7;
+  --color-pearl-white: #FFEEE9;
+  --color-rose-burgundy: #885662;
+  --color-pure-black: #111111;
+  --color-pure-gray-900: #1a1a1a;
+  --color-pure-gray-800: #242424;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-pure-black);
+  color: var(--color-pearl-white);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-pure-gray-900);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-jade-green);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-soft-sage);
+}
+
+/* Sage gradient text */
+.text-gold-gradient {
+  background: linear-gradient(135deg, var(--color-soft-sage), var(--color-sage-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Glass card effect */
+.glass-card {
+  background: rgba(26, 26, 26, 0.7);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(173, 201, 191, 0.1);
+  border-radius: 16px;
+}
+
+.glass-card-hover {
+  transition: all 0.3s ease;
+}
+.glass-card-hover:hover {
+  border-color: rgba(173, 201, 191, 0.25);
+  box-shadow: 0 0 30px rgba(173, 201, 191, 0.05);
+  transform: translateY(-1px);
+}
+
+/* Status colors */
+.status-normal { color: #34d399; }
+.status-high { color: #f87171; }
+.status-low { color: #fbbf24; }
+.status-critical { color: #f87171; font-weight: 700; }
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fadeIn 0.5s ease forwards;
+}
+
+@keyframes pulseSage {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(173, 201, 191, 0.3); }
+  50% { box-shadow: 0 0 20px 4px rgba(173, 201, 191, 0.15); }
+}
+.pulse-gold {
+  animation: pulseSage 3s ease-in-out infinite;
+}
+
+/* Recharts overrides */
+.recharts-cartesian-grid-horizontal line,
+.recharts-cartesian-grid-vertical line {
+  stroke: rgba(255, 255, 255, 0.05);
+}
+.recharts-text {
+  fill: #8b95a8 !important;
+  font-size: 11px !important;
+}
