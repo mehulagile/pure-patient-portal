@@ -36,6 +36,8 @@ COPY . /usr/src/app
 
 RUN npm run build
 
+RUN npm install -g serve
+
 
 ##RUN export NODE_ENV=staging
 
@@ -48,4 +50,5 @@ EXPOSE 5173
 #    Start Backend Server          #
 ####################################
 #CMD ["npm", "start"]
-CMD ["npm", "run", "dev"]
+#CMD ["npm", "run", "dev"]
+CMD ["npm", "run", "dev", "--", "--host"]
