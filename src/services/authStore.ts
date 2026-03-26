@@ -17,6 +17,7 @@ export type AuthStore = {
     loaderChange: (status: boolean) => void;
     authSuccess: (userData: UserData) => void;
     authFail: () => void;
+    logout: () => void;
   };
 };
 
@@ -53,6 +54,11 @@ export const useAuthStore = create<AuthStore>((set) => ({
       set({ userData, isLoggedIn: true });
     },
     authFail: () => {
+      localStorage.removeItem(LocalStorageKeys.accessToken);
+      localStorage.removeItem(LocalStorageKeys.user);
+      set({ userData: null, isLoggedIn: false });
+    },
+    logout: () => {
       localStorage.removeItem(LocalStorageKeys.accessToken);
       localStorage.removeItem(LocalStorageKeys.user);
       set({ userData: null, isLoggedIn: false });

@@ -27,7 +27,7 @@ const navItems = [
 export default function Sidebar() {
   const { pathname } = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { userData } = useAuthStore();
+  const { userData, actions } = useAuthStore();
 
   return (
     <>
@@ -121,14 +121,14 @@ export default function Sidebar() {
               <p className="text-xs truncate" style={{ color: COLORS.textMuted }}>{patient.physician}</p>
             </div>
           </div>
-          <Link
-            to="/login"
+          <button
+            onClick={() => actions.logout()}
             className="flex items-center gap-2 mt-3 px-3 py-2 rounded-lg text-xs w-full justify-center transition-colors hover:bg-white/5"
             style={{ color: COLORS.textMuted }}
           >
             <LogOut size={14} />
             Sign Out
-          </Link>
+          </button>
         </div>
       </aside>
     </>
