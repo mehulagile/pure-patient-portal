@@ -1,0 +1,42 @@
+services:
+  reactjs-pureai-patient-portal:
+    # deploy:
+    #     resources:
+    #         limits:
+    #           cpus: '0.50'
+    #           memory: 512M
+    #         reservations:
+    #           cpus: '0.25'
+    #           memory: 128M
+    image: $regurl/reactjs-pureai-patient-portal/reactjs-pureai-patient-portal:latest
+    hostname: reactjs-pureai-patient-portal
+    container_name: reactjs-pureai-patient-portal
+    #logging: *my-logging
+    # volumes:
+    #    #- reactjs-pureai-patient-portal:/wp-content/uploads //wordpress
+    #    - reactjs-pureai-patient-portal:/var/www/html
+    #    - ./uploads.ini:/usr/local/etc/php/conf.d/uploads.ini
+    #    - ./wp-config.php:/var/www/html/wp-config.php
+    #    - ./.htaccess:/var/www/html/.htaccess
+    networks:
+      #- default
+      - reactjs-pureai-patient-portal
+    
+    ports:
+      - 7430:5173
+    #env_file:
+      #- .env # Loads the environment variables from your .env file  
+    ## aaplication .env file  
+    ##env_file: /opt/ENVIRONMENT/.env
+#######################################
+# Networks: A default used by all container using bridge
+#######################################
+networks:
+  reactjs-pureai-patient-portal:
+    driver: bridge
+    ipam:
+     driver: default
+     config:
+       - subnet: 20.0.9.120/29  
+         ip_range: 20.0.9.121/29
+         gateway: 20.0.9.121  
