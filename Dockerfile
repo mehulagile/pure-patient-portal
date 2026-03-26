@@ -1,7 +1,7 @@
 ###################################
 #  Install Node Image             #
 ###################################
-FROM https://reg-harbor.agiletechnologies.in/agile_node20.2.0/agile_node20.2.0:latest
+FROM reg-harbor.agiletechnologies.in/agile_node20.2.0/agile_node20.2.0:latest
 #RUN apk --no-cache add curl
 
 ###################################
