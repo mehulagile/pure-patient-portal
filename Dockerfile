@@ -48,4 +48,4 @@ EXPOSE 5173
 #    Start Backend Server          #
 ####################################
 #CMD ["npm", "start"]
-CMD ["npm", "run", "start"]
+CMD ["npm", "run", "dev"]
