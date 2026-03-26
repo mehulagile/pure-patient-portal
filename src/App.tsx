@@ -1,11 +1,14 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from "react-router-dom";
+import { Toaster } from "react-hot-toast";
 import Sidebar from "./components/Sidebar";
 import LoginPage from "./pages/Login";
 import DashboardPage from "./pages/Dashboard";
 import InsightsPage from "./pages/Insights";
 import LabsPage from "./pages/Labs";
 import MessagesPage from "./pages/Messages";
+import { Loader, LoaderWrapper } from "./components/common/Loader";
+import { LoadingIcon } from "./components/common/LoadingIcon";
 
 const DashboardLayout = () => {
   return (
@@ -22,21 +25,31 @@ const DashboardLayout = () => {
 
 function App() {
   return (
-    <Router>
-      <Routes>
-        <Route path="/" element={<Navigate to="/login" replace />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/dashboard" element={<DashboardLayout />}>
-          <Route index element={<DashboardPage />} />
-          <Route path="insights" element={<InsightsPage />} />
-          <Route path="labs" element={<LabsPage />} />
-          <Route path="messages" element={<MessagesPage />} />
-        </Route>
-        {/* Redirect /messages to /dashboard/messages for consistency if needed, 
-            or just keep it under dashboard. The layout expects it under dashboard. */}
-        <Route path="/messages" element={<Navigate to="/dashboard/messages" replace />} />
-      </Routes>
-    </Router>
+    <>
+      <Router>
+        <Suspense
+          fallback={
+            <LoaderWrapper>
+              <LoadingIcon />
+            </LoaderWrapper>
+          }
+        >
+          <Routes>
+            <Route path="/" element={<Navigate to="/login" replace />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/dashboard" element={<DashboardLayout />}>
+              <Route index element={<DashboardPage />} />
+              <Route path="insights" element={<InsightsPage />} />
+              <Route path="labs" element={<LabsPage />} />
+              <Route path="messages" element={<MessagesPage />} />
+            </Route>
+            <Route path="/messages" element={<Navigate to="/dashboard/messages" replace />} />
+          </Routes>
+        </Suspense>
+      </Router>
+      <Toaster position="top-center" reverseOrder={false} />
+      <Loader />
+    </>
   );
 }
 

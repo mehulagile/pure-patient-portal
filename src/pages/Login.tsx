@@ -2,9 +2,14 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { COLORS } from "@/lib/colors";
+import { authAPI } from "@/services/auth";
+import { ISignInRes } from "@/services/auth/types";
+import { useAuthStore } from "@/services/authStore";
+import toast from "react-hot-toast";
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const { authSuccess } = useAuthStore((state) => state.actions);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
@@ -12,10 +17,43 @@ export default function LoginPage() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!email.trim() || !password.trim()) {
+      toast.error("Please enter both email and password");
+      return;
+    }
+
     setLoading(true);
-    // Mock auth — in Phase 2 this hits Supabase
-    await new Promise((r) => setTimeout(r, 1200));
-    navigate("/dashboard");
+    try {
+      const response = await authAPI.login({
+        email,
+        password,
+        fcmToken: "",
+        user_type: "CONCIERGE_PATIENT",
+      });
+      if (response && response.data) {
+        const loginData = response.data;
+        if (loginData && loginData._id) {
+          authSuccess({
+            id: loginData.id,
+            name: `${loginData.firstName} ${loginData.lastName}`.trim(),
+            email: loginData.email,
+            accessToken: loginData.accessToken,
+          });
+          toast.success("Login successful!");
+          navigate("/dashboard");
+        } else {
+          console.error("User data not found in response:", loginData);
+          toast.error("Could not retrieve user profile.");
+        }
+      }
+    } catch (error: any) {
+      console.error("Login failed:", error);
+      const errorMessage = error.response?.data?.message || "Invalid credentials, please try again.";
+      toast.error(errorMessage);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -135,10 +173,6 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Demo note */}
-        <p className="text-center text-[11px] mt-6" style={{ color: "#8b95a8" }}>
-          Demo mode — enter any credentials to continue
-        </p>
       </div>
     </div>
   );

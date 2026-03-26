@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { patient } from "@/data/mockLabs";
 import { COLORS } from "@/lib/colors";
+import { useAuthStore } from "@/services/authStore";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -26,6 +27,7 @@ const navItems = [
 export default function Sidebar() {
   const { pathname } = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { userData } = useAuthStore();
 
   return (
     <>
@@ -104,10 +106,18 @@ export default function Sidebar() {
               className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold"
               style={{ background: "linear-gradient(135deg, #1e2d56, #2a3d6e)", color: COLORS.primary, border: `1px solid ${COLORS.primaryLight}` }}
             >
-              {patient.avatarInitials}
+              {userData?.name
+                ? userData.name
+                    .split(" ")
+                    .map((n: string) => n[0])
+                    .join("")
+                    .toUpperCase()
+                : patient.avatarInitials}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium truncate" style={{ color: COLORS.textLight }}>{patient.name}</p>
+              <p className="text-sm font-medium truncate" style={{ color: COLORS.textLight }}>
+                {userData?.name || patient.name}
+              </p>
               <p className="text-xs truncate" style={{ color: COLORS.textMuted }}>{patient.physician}</p>
             </div>
           </div>

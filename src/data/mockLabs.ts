@@ -4,13 +4,16 @@
 export interface LabResult {
   id: string;
   testName: string;
+  observation_description: string;
   category: string;
   value: number;
   unit: string;
   normalMin: number;
   normalMax: number;
+  normal_range?: string;
   date: string;
   status: "normal" | "high" | "low" | "critical";
+  abnormal_status?: string;
 }
 
 export interface LabPanel {
@@ -61,13 +64,16 @@ function labSeries(
   return values.map((v, i) => ({
     id: `${testName.toLowerCase().replace(/\s/g, "-")}-${i}`,
     testName,
+    observation_description: testName,
     category,
     value: v.value,
     unit,
     normalMin,
     normalMax,
+    normal_range: `${normalMin}-${normalMax}`,
     date: v.date,
     status: getStatus(v.value, normalMin, normalMax),
+    abnormal_status: getStatus(v.value, normalMin, normalMax) === "normal" ? undefined : (v.value > normalMax ? "H" : "L"),
   }));
 }
 
@@ -245,17 +251,17 @@ export const allLabResults: LabResult[] = labPanels.flatMap((p) => p.results);
 export function getLatestResults(): LabResult[] {
   const latest = new Map<string, LabResult>();
   for (const result of allLabResults) {
-    const existing = latest.get(result.testName);
+    const existing = latest.get(result.observation_description);
     if (!existing || new Date(result.date) > new Date(existing.date)) {
-      latest.set(result.testName, result);
+      latest.set(result.observation_description, result);
     }
   }
   return Array.from(latest.values());
 }
 
 // Get historical data for a specific test
-export function getTestHistory(testName: string): LabResult[] {
+export function getTestHistory(description: string): LabResult[] {
   return allLabResults
-    .filter((r) => r.testName === testName)
+    .filter((r) => r.observation_description === description)
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 }

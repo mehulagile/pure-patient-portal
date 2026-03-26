@@ -1,0 +1,27 @@
+export interface ISignInReq {
+  email: string;
+  password: string;
+  fcmToken?: string;
+  user_type?: string;
+}
+
+export interface IUser {
+  _id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  isActive?: boolean;
+  isDelete?: boolean;
+  isConcierge?: boolean;
+  user_type?: string;
+}
+
+export interface ISignInRes {
+  _id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  accessToken: string;
+  pushToken?: string;
+  id:string
+}
