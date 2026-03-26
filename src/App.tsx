@@ -10,6 +10,8 @@ import MessagesPage from "./pages/Messages";
 import { Loader, LoaderWrapper } from "./components/common/Loader";
 import { LoadingIcon } from "./components/common/LoadingIcon";
 
+import AuthGuard from "./components/common/AuthGuard";
+
 const DashboardLayout = () => {
   return (
     <div className="min-h-screen" style={{ background: "var(--color-pure-black)" }}>
@@ -35,9 +37,16 @@ function App() {
           }
         >
           <Routes>
-            <Route path="/" element={<Navigate to="/login" replace />} />
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="/login" element={<LoginPage />} />
-            <Route path="/dashboard" element={<DashboardLayout />}>
+            <Route
+              path="/dashboard"
+              element={
+                <AuthGuard>
+                  <DashboardLayout />
+                </AuthGuard>
+              }
+            >
               <Route index element={<DashboardPage />} />
               <Route path="insights" element={<InsightsPage />} />
               <Route path="labs" element={<LabsPage />} />

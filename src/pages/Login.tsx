@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { COLORS } from "@/lib/colors";
@@ -9,7 +9,15 @@ import toast from "react-hot-toast";
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const { isLoggedIn } = useAuthStore();
   const { authSuccess } = useAuthStore((state) => state.actions);
+
+  useEffect(() => {
+    if (isLoggedIn) {
+      navigate("/dashboard", { replace: true });
+    }
+  }, [isLoggedIn, navigate]);
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
