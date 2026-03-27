@@ -5,8 +5,10 @@ import { insights } from "@/data/aiInsights";
 import { messages } from "@/data/mockMessages";
 import LabTrendChart from "@/components/LabTrendChart";
 import { COLORS } from "@/lib/colors";
+import { useAuthStore } from "@/services/authStore";
 
 export default function DashboardPage() {
+  const { userData } = useAuthStore();
   const latestResults = getLatestResults();
   const alertCount = latestResults.filter((r) => r.status === "high" || r.status === "critical").length;
   const normalCount = latestResults.filter((r) => r.status === "normal").length;
@@ -22,7 +24,7 @@ export default function DashboardPage() {
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold" style={{ color: COLORS.textLight }}>
           Good {new Date().getHours() < 12 ? "morning" : new Date().getHours() < 18 ? "afternoon" : "evening"},{" "}
-          <span className="text-gold-gradient">{patient.name.split(" ")[0]}</span>
+          <span className="text-gold-gradient">{userData?.name ? userData.name.split(" ")[0] : patient.name.split(" ")[0]}</span>
         </h1>
         <p className="text-sm mt-1" style={{ color: COLORS.textMuted }}>
           Here&apos;s your health overview — last updated March 10, 2026
