@@ -23,5 +23,5 @@ export interface ISignInRes {
   email: string;
   accessToken: string;
   pushToken?: string;
-  id:string
+  patient_id:string
 }

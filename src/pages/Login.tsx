@@ -43,7 +43,7 @@ export default function LoginPage() {
         const loginData = response.data;
         if (loginData && loginData._id) {
           authSuccess({
-            id: loginData.id,
+            id: loginData.patient_id,
             name: `${loginData.firstName} ${loginData.lastName}`.trim(),
             email: loginData.email,
             accessToken: loginData.accessToken,
