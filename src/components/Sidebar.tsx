@@ -21,7 +21,7 @@ const navItems = [
   { href: "/dashboard/insights", label: "AI Insights", icon: Sparkles },
   { href: "/messages", label: "Messages", icon: MessageSquare, badge: 1 },
   { href: "#", label: "Appointments", icon: Calendar, disabled: true },
-  { href: "#", label: "Profile", icon: User, disabled: true },
+  { href: "/dashboard/change-password", label: "Change Password", icon: User },
 ];
 
 export default function Sidebar() {

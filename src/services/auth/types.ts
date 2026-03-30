@@ -25,3 +25,14 @@ export interface ISignInRes {
   pushToken?: string;
   patient_id:string
 }
+
+export interface IChangePasswordReq {
+  current_password?: string;
+  new_password?: string;
+}
+
+export interface IChangePasswordRes {
+  success?: boolean;
+  message?: string;
+  data?: any;
+}

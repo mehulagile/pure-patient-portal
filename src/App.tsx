@@ -7,6 +7,7 @@ import DashboardPage from "./pages/Dashboard";
 import InsightsPage from "./pages/Insights";
 import LabsPage from "./pages/Labs";
 import MessagesPage from "./pages/Messages";
+import ChangePasswordPage from "./pages/ChangePassword";
 import { Loader, LoaderWrapper } from "./components/common/Loader";
 import { LoadingIcon } from "./components/common/LoadingIcon";
 
@@ -51,6 +52,7 @@ function App() {
               <Route path="insights" element={<InsightsPage />} />
               <Route path="labs" element={<LabsPage />} />
               <Route path="messages" element={<MessagesPage />} />
+              <Route path="change-password" element={<ChangePasswordPage />} />
             </Route>
             <Route path="/messages" element={<Navigate to="/dashboard/messages" replace />} />
           </Routes>
