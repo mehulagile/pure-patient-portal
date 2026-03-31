@@ -3,6 +3,9 @@ import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from "react-
 import { Toaster } from "react-hot-toast";
 import Sidebar from "./components/Sidebar";
 import LoginPage from "./pages/Login";
+import ForgotPasswordPage from "./pages/ForgotPassword";
+import OtpPage from "./pages/Otp";
+import ResetPasswordPage from "./pages/ResetPassword";
 import DashboardPage from "./pages/Dashboard";
 import InsightsPage from "./pages/Insights";
 import LabsPage from "./pages/Labs";
@@ -40,6 +43,9 @@ function App() {
           <Routes>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/otp" element={<OtpPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
             <Route
               path="/dashboard"
               element={

@@ -35,7 +35,7 @@ export default function Sidebar() {
       <div className="lg:hidden fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-3"
         style={{ background: COLORS.pureBlack95, backdropFilter: "blur(20px)", borderBottom: `1px solid ${COLORS.primaryLight}` }}>
         <div className="flex items-center gap-3">
-          <img src="/pure-logo.jpg" alt="PURE" className="h-8 w-auto" />
+          <img src="/pure-logo.png" alt="PURE" className="h-8 w-auto" />
         </div>
         <button onClick={() => setMobileOpen(!mobileOpen)} className="p-2 rounded-lg" style={{ color: COLORS.primary }}>
           {mobileOpen ? <X size={24} /> : <Menu size={24} />}
@@ -56,8 +56,8 @@ export default function Sidebar() {
       >
         {/* Logo */}
         <div className="p-6 pb-4">
-          <img src="/pure-logo.jpg" alt="PURE" className="w-48 h-auto" />
-          <p className="text-xs mt-2" style={{ color: COLORS.textMuted }}>Executive Health Portal</p>
+          <img src="/pure-logo.png" alt="PURE" className="w-48 h-auto" />
+        
         </div>
 
         {/* Navigation */}

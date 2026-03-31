@@ -34,5 +34,39 @@ export interface IChangePasswordReq {
 export interface IChangePasswordRes {
   success?: boolean;
   message?: string;
-  data?: any;
+  data?: Record<string, unknown>;
+}
+
+export interface IForgotPasswordReq {
+  email: string;
+}
+
+export interface IForgotPasswordRes {
+  message?: string;
+  success?: boolean;
+}
+
+export interface IResetPasswordReq {
+  password?: string;
+  resetPasswordToken?: string | undefined | null;
+}
+
+export interface IResetPasswordRes {
+  message?: string;
+  success?: boolean;
+}
+
+export interface IVerifyLoginOtpReq {
+  email: string;
+  otp: string;
+  fcmToken: string;
+}
+
+export interface IVerifyLoginOtpRes {
+  _id?: string;
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  accessToken?: string;
+  patient_id?: string;
 }

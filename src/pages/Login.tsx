@@ -1,16 +1,14 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { useEffect, useState, FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
 import { COLORS } from "@/lib/colors";
 import { authAPI } from "@/services/auth";
-import { ISignInRes } from "@/services/auth/types";
 import { useAuthStore } from "@/services/authStore";
 import toast from "react-hot-toast";
 
 export default function LoginPage() {
   const navigate = useNavigate();
   const { isLoggedIn } = useAuthStore();
-  const { authSuccess } = useAuthStore((state) => state.actions);
 
   useEffect(() => {
     if (isLoggedIn) {
@@ -23,7 +21,7 @@ export default function LoginPage() {
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
 
     if (!email.trim() || !password.trim()) {
@@ -41,17 +39,12 @@ export default function LoginPage() {
       });
       if (response && response.data) {
         const loginData = response.data;
-        if (loginData && loginData._id) {
-          authSuccess({
-            id: loginData.patient_id,
-            name: `${loginData.firstName} ${loginData.lastName}`.trim(),
-            email: loginData.email,
-            accessToken: loginData.accessToken,
-          });
-          toast.success("Login successful!");
-          navigate("/dashboard");
+        console.log("loginData---->",loginData);
+        if (loginData && loginData.patient_id) {
+          toast.success("OTP sent to your email.");
+          // Navigate to standalone OTP securely via react router state
+          navigate("/otp", { state: { pendingLoginData: loginData } });
         } else {
-          console.error("User data not found in response:", loginData);
           toast.error("Could not retrieve user profile.");
         }
       }
@@ -75,7 +68,7 @@ export default function LoginPage() {
         {/* Logo */}
         <div className="text-center mb-10">
           <div className="flex justify-center">
-            <img src="/pure-logo.jpg" alt="PURE" className="h-20 w-auto" />
+            <img src="/pure-logo.png" alt="PURE" className="h-20 w-auto" />
           </div>
         </div>
 
@@ -144,9 +137,9 @@ export default function LoginPage() {
                 <input type="checkbox" className="rounded" />
                 Remember me
               </label>
-              <a href="#" className="hover:underline" style={{ color: COLORS.primary }}>
+              <Link to="/forgot-password" className="hover:underline" style={{ color: COLORS.primary }}>
                 Forgot password?
-              </a>
+              </Link>
             </div>
 
             <button
@@ -154,9 +147,7 @@ export default function LoginPage() {
               disabled={loading}
               className="w-full py-3.5 rounded-xl text-sm font-bold uppercase tracking-wider transition-all"
               style={{
-                background: loading
-                  ? COLORS.primaryMedium
-                  : COLORS.primary,
+                background: loading ? COLORS.primaryMedium : COLORS.primary,
                 color: COLORS.pureBlack,
               }}
             >
@@ -174,7 +165,7 @@ export default function LoginPage() {
           {/* Security note */}
           <div className="flex items-center justify-center gap-2 mt-6 pt-6"
             style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-            <Lock size={12} style={{ color: COLORS.success }} />
+            <ShieldCheck size={12} style={{ color: COLORS.success }} />
             <span className="text-[10px]" style={{ color: COLORS.textMuted }}>
               256-bit encrypted · HIPAA compliant · SOC 2 certified
             </span>

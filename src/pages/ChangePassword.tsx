@@ -15,6 +15,16 @@ export default function ChangePasswordPage() {
   const [showConfirmPw, setShowConfirmPw] = useState(false);
   
   const [loading, setLoading] = useState(false);
+  
+  const passwordRequirements = [
+    { label: "Minimum 12 characters", test: (pw: string) => pw.length >= 12 },
+    { label: "At least one uppercase letter", test: (pw: string) => /[A-Z]/.test(pw) },
+    { label: "At least one lowercase letter", test: (pw: string) => /[a-z]/.test(pw) },
+    { label: "At least one number", test: (pw: string) => /\d/.test(pw) },
+    { label: "At least one special character", test: (pw: string) => /[^A-Za-z0-9]/.test(pw) },
+  ];
+
+  const isPasswordValid = (pw: string) => passwordRequirements.every(req => req.test(pw));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,6 +36,11 @@ export default function ChangePasswordPage() {
 
     if (newPassword !== confirmPassword) {
       toast.error("New password and confirm password do not match.");
+      return;
+    }
+
+    if (!isPasswordValid(newPassword)) {
+      toast.error("New password does not meet all requirements.");
       return;
     }
 
@@ -124,6 +139,31 @@ export default function ChangePasswordPage() {
                 {showNewPw ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
+
+            {/* Password Requirements UI */}
+            {newPassword && (
+              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 p-4 rounded-xl" 
+                style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)" }}>
+                {passwordRequirements.map((req, idx) => {
+                  const met = req.test(newPassword);
+                  return (
+                    <div key={idx} className="flex items-center gap-2 transition-all">
+                      <div className="flex-shrink-0">
+                        {met ? (
+                          <CheckCircle size={14} className="text-emerald-400" />
+                        ) : (
+                          <div className="w-3.5 h-3.5 rounded-full border border-current opacity-30" style={{ color: COLORS.textMuted }} />
+                        )}
+                      </div>
+                      <span className="text-[11px] leading-tight transition-colors" 
+                        style={{ color: met ? "#10b981" : COLORS.textMuted, opacity: met ? 1 : 0.7 }}>
+                        {req.label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Confirm Password */}
