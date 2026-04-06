@@ -1,20 +1,21 @@
-import axios, { AxiosInstance, AxiosResponse } from 'axios';
-import { API_BASE, LocalStorageKeys } from '@/utils/constants';
-import { useAuthStore } from './authStore';
-
-const apiInstance: AxiosInstance = axios.create({
-  baseURL: API_BASE,
-});
+import { AxiosResponse } from "axios";
+import { LocalStorageKeys } from "@/utils/constants";
+import { useAuthStore } from "./authStore";
+import {
+  httpClient,
+  registerEncryptionInterceptors,
+  tryDecryptErrorResponse,
+} from "./httpClient";
 
 export function setAxiosInterceptor() {
   const { loaderChange, authFail } = useAuthStore.getState().actions;
 
-  apiInstance.interceptors.request.use(
+  httpClient.interceptors.request.use(
     (config) => {
       loaderChange(true);
       const tokenStr = localStorage.getItem(LocalStorageKeys.accessToken);
       if (tokenStr) {
-        const token = JSON.parse(tokenStr);
+        const token = JSON.parse(tokenStr) as unknown;
         if (token) {
           config.headers.Authorization = `Bearer ${token}`;
         }
@@ -27,24 +28,33 @@ export function setAxiosInterceptor() {
     }
   );
 
-  apiInstance.interceptors.response.use(
+  /**
+   * Axios runs response interceptors in registration order. Decrypt must run before unwrap,
+   * otherwise unwrap returns `response.data` first and the decrypt step sees a plain object
+   * (and checks `response.data`, missing top-level `{ payload }`).
+   */
+  registerEncryptionInterceptors(httpClient);
+
+  httpClient.interceptors.response.use(
     (response: AxiosResponse) => {
       loaderChange(false);
       return response?.data;
     },
     (err) => {
       loaderChange(false);
+      tryDecryptErrorResponse(err);
 
       if (err.response) {
         if (err.response.status === 401 || err.response.status === 403) {
           authFail();
         }
         return Promise.reject(err);
-      } else if (err.request) {
+      }
+      if (err.request) {
         return Promise.reject({
           response: {
             data: {
-              message: 'Something went wrong, Please try again later!!!',
+              message: "Something went wrong, Please try again later!!!",
             },
           },
         });
@@ -54,4 +64,4 @@ export function setAxiosInterceptor() {
   );
 }
 
-export default apiInstance;
+export default httpClient;
