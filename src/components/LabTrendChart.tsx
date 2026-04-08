@@ -12,18 +12,23 @@ import {
 import { getTestHistory } from "@/data/mockLabs";
 import { COLORS } from "@/lib/colors";
 
-interface HistoryItem {
-  test_performed: string;
+interface HistoryPoint {
+  date?: string;
+  test_performed?: string;
   value: string | number;
+  normalMin?: number;
+  normalMax?: number;
+  status?: "normal" | "high" | "low" | "critical";
 }
 
 interface LabTrendChartProps {
   testName: string;
   height?: number;
   showRangeLines?: boolean;
-  history?: HistoryItem[];
+  history?: HistoryPoint[];
   normalMin?: number;
   normalMax?: number;
+  isAnimationActive?: boolean;
 }
 
 export default function LabTrendChart({
@@ -33,22 +38,37 @@ export default function LabTrendChart({
   history,
   normalMin: propMin,
   normalMax: propMax,
+  isAnimationActive = true,
 }: LabTrendChartProps) {
+  const parseHistoryDate = (rawDate?: string): Date | null => {
+    if (!rawDate) return null;
+    const parsed = new Date(rawDate);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  };
+
   const data = useMemo(() => {
     const rawHistory = history || getTestHistory(testName);
 
     return rawHistory
       .filter((r) => {
         const val = typeof r.value === "string" ? r.value : String(r.value);
-        return val.trim() !== "";
+        const numericValue = Number(val);
+        return val.trim() !== "" && Number.isFinite(numericValue);
       })
-      .map((r) => ({
-        date: new Date("test_performed" in r ? (r as any).test_performed : (r as any).date),
-        value: parseFloat(String(r.value)),
-        normalMin: propMin ?? (r as any).normalMin ?? 0,
-        normalMax: propMax ?? (r as any).normalMax ?? 100,
-        status: (r as any).status || "normal",
-      }))
+      .map((r) => {
+        const sourceDate = ("test_performed" in r ? r.test_performed : undefined) ?? r.date;
+        const date = parseHistoryDate(sourceDate);
+        if (!date) return null;
+
+        return {
+          date,
+          value: Number(r.value),
+          normalMin: propMin ?? r.normalMin ?? 0,
+          normalMax: propMax ?? r.normalMax ?? 100,
+          status: r.status ?? "normal",
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null)
       .sort((a, b) => a.date.getTime() - b.date.getTime())
       .map((d, index) => ({
         ...d,
@@ -76,7 +96,7 @@ export default function LabTrendChart({
 
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <AreaChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+      <AreaChart data={data} margin={{ top: 10, right: 10, left: 6, bottom: 0 }}>
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
             <stop offset="5%" stopColor={lineColor} stopOpacity={0.2} />
@@ -94,7 +114,13 @@ export default function LabTrendChart({
           axisLine={false} 
           tickLine={false} 
         />
-        <YAxis domain={[minVal, maxVal]} tick={{ fill: COLORS.textMuted, fontSize: 11 }} axisLine={false} tickLine={false} />
+        <YAxis
+          domain={[minVal, maxVal]}
+          width={56}
+          tick={{ fill: COLORS.textMuted, fontSize: 11 }}
+          axisLine={false}
+          tickLine={false}
+        />
         <Tooltip
           contentStyle={{
             background: "rgba(26, 26, 26, 0.95)",
@@ -116,6 +142,8 @@ export default function LabTrendChart({
         <Area
           type="monotone"
           dataKey="value"
+          connectNulls
+          isAnimationActive={isAnimationActive}
           stroke={lineColor}
           strokeWidth={2.5}
           fill={`url(#${gradientId})`}

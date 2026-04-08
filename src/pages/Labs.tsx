@@ -1,11 +1,13 @@
-import { useState, useMemo } from "react";
-import { Search, Filter, Download } from "lucide-react";
-import { labPanels, getLatestResults, LabResult } from "@/data/mockLabs";
+import { useState, useMemo, useCallback } from "react";
+import { Search, Filter, Download, Loader2 } from "lucide-react";
+import { LabResult } from "@/data/mockLabs";
 import LabCard from "@/components/LabCard";
+import { PrintableLabCard } from "@/components/PrintableLabCard";
 import { COLORS } from "@/lib/colors";
 import { labResultsHooks } from "@/services/labResults";
 import { LoadingIcon } from "@/components/common/LoadingIcon";
 import { useAuthStore } from "@/services/authStore";
+import { labResultsPdfExportService } from "@/services/labResults/pdfExport";
 
 const CATEGORY_CONFIG: Record<string, { label: string; icon: string; keywords: string[] }> = {
   metabolic: {
@@ -62,10 +64,33 @@ const CATEGORY_CONFIG: Record<string, { label: string; icon: string; keywords: s
 
 const categories = ["all", ...Object.keys(CATEGORY_CONFIG)];
 
+interface PrintableHistoryPoint {
+  test_performed?: string;
+  date?: string;
+  value: string | number;
+  normalMin?: number;
+  normalMax?: number;
+  status?: "normal" | "high" | "low" | "critical";
+}
+
+interface PrintableLabResult extends LabResult {
+  result_history?: PrintableHistoryPoint[];
+}
+
+const getCategoryForResult = (result: LabResult): string => {
+  const testName = result.observation_description.toLowerCase();
+  const matchedCategory = Object.entries(CATEGORY_CONFIG).find(([, config]) =>
+    config.keywords.some((keyword) => testName.includes(keyword.toLowerCase()))
+  );
+  return matchedCategory?.[0] ?? "metabolic";
+};
+
 export default function LabsPage() {
   const [activeCategory, setActiveCategory] = useState("all");
   const [search, setSearch] = useState("");
   const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
+  const [isPrintMode, setIsPrintMode] = useState(false);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
   const { userData } = useAuthStore();
   const patientId = userData?.id ? Number(userData.id) : undefined;
 
@@ -104,6 +129,56 @@ export default function LabsPage() {
     return matchCategory && matchSearch;
   });
 
+  const groupedResults = useMemo(() => {
+    const groups = Object.keys(CATEGORY_CONFIG).reduce<Record<string, PrintableLabResult[]>>(
+      (accumulator, categoryKey) => {
+        accumulator[categoryKey] = [];
+        return accumulator;
+      },
+      {}
+    );
+
+    latestResults.forEach((result: LabResult) => {
+      const categoryKey = getCategoryForResult(result);
+      groups[categoryKey].push(result as PrintableLabResult);
+    });
+
+    return Object.entries(groups).filter(([, results]) => results.length > 0);
+  }, [latestResults]);
+
+  const generatedAtLabel = useMemo(() => {
+    return new Date().toLocaleString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+      timeZoneName: "short",
+    });
+  }, []);
+
+  const handleCategoryChange = useCallback((category: string) => {
+    setActiveCategory(category);
+  }, []);
+
+  const handleExportPdf = useCallback(async () => {
+    if (isExportingPdf) {
+      return;
+    }
+
+    setIsExportingPdf(true);
+    try {
+      await labResultsPdfExportService.exportLabResultsPdf({
+        onBeforePrint: () => setIsPrintMode(true),
+        onAfterPrint: () => setIsPrintMode(false),
+        fileName: "PURE-Executive-Health-Portal.pdf",
+      });
+    } finally {
+      setIsExportingPdf(false);
+    }
+  }, [isExportingPdf]);
+
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Header */}
@@ -115,11 +190,19 @@ export default function LabsPage() {
           </p>
         </div>
         <button
+          onClick={handleExportPdf}
+          disabled={isExportingPdf}
           className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-medium self-start"
-          style={{ background: COLORS.primaryLight, color: COLORS.primary, border: `1px solid ${COLORS.primaryMedium}` }}
+          style={{
+            background: COLORS.primaryLight,
+            color: COLORS.primary,
+            border: `1px solid ${COLORS.primaryMedium}`,
+            opacity: isExportingPdf ? 0.75 : 1,
+            cursor: isExportingPdf ? "not-allowed" : "pointer",
+          }}
         >
-          <Download size={14} />
-          Export PDF
+          {isExportingPdf ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+          {isExportingPdf ? "Exporting PDF..." : "Export PDF"}
         </button>
       </div>
 
@@ -145,7 +228,7 @@ export default function LabsPage() {
           return (
             <button
               key={cat}
-              onClick={() => setActiveCategory(cat)}
+              onClick={() => handleCategoryChange(cat)}
               className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all"
               style={
                 activeCategory === cat
@@ -192,6 +275,51 @@ export default function LabsPage() {
         <div className="text-center py-16">
           <Filter size={32} className="mx-auto mb-3" style={{ color: COLORS.textMuted }} />
           <p className="text-sm" style={{ color: COLORS.textMuted }}>No results match your filters</p>
+        </div>
+      )}
+
+      {isPrintMode && (
+        <div className="lab-print-root lab-print-root--export">
+          <section className="lab-print-page-header">
+            <div className="lab-print-header-shell">
+              <div className="lab-print-logo-block">
+                <img src="/pure-logo.png" alt="PURE AI" className="lab-print-logo" />
+              </div>
+              <div className="lab-print-patient-block">
+                <h1>{userData?.name ?? "Patient"}</h1>
+                <p>{userData?.email ?? "No email available"}</p>
+                <p>{generatedAtLabel}</p>
+              </div>
+            </div>
+          </section>
+
+          {groupedResults.map(([categoryKey, results]) => (
+            <section key={categoryKey} className="lab-print-category">
+              <h2>{CATEGORY_CONFIG[categoryKey]?.label ?? categoryKey}</h2>
+              <div className="lab-print-grid">
+                {results.map((result) => (
+                  <PrintableLabCard key={result.id} result={result} />
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
+
+      {isExportingPdf && (
+        <div
+          className="fixed inset-0 z-[1000] flex items-center justify-center"
+          style={{ background: "rgba(17,17,17,0.72)", backdropFilter: "blur(2px)" }}
+        >
+          <div
+            className="glass-card px-6 py-5 flex flex-col items-center gap-3"
+            style={{ border: "1px solid rgba(135,216,220,0.25)" }}
+          >
+            <LoadingIcon />
+            <p className="text-sm font-medium" style={{ color: COLORS.textLight }}>
+              Preparing your PDF...
+            </p>
+          </div>
         </div>
       )}
     </div>

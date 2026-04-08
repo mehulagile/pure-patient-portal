@@ -104,3 +104,121 @@ body {
   fill: #8b95a8 !important;
   font-size: 11px !important;
 }
+
+.lab-print-root {
+  display: none;
+}
+
+.lab-print-root--export {
+  display: block;
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  width: 1200px;
+  padding: 24px;
+  color: #ffeee9;
+  background: #111111;
+  z-index: -1;
+}
+
+.lab-print-page-header {
+  margin-bottom: 14px;
+}
+
+.lab-print-header-shell {
+  border: 1px solid rgba(135, 216, 220, 0.35);
+  border-radius: 14px;
+  background: rgba(26, 26, 26, 0.95);
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.lab-print-logo-block {
+  max-width: 240px;
+}
+
+.lab-print-logo {
+  width: 180px;
+  height: auto;
+  object-fit: contain;
+}
+
+.lab-print-patient-block {
+  text-align: right;
+}
+
+.lab-print-patient-block h1 {
+  font-size: 30px;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.lab-print-patient-block p {
+  margin: 4px 0 0;
+  color: #a5e4e7;
+  font-size: 13px;
+}
+
+.lab-print-category {
+  margin-top: 20px;
+}
+
+.lab-print-category h2 {
+  margin: 0 0 18px;
+  font-size: 28px;
+  color: #ffeee9;
+}
+
+.lab-print-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.print-lab-card {
+  min-height: 340px;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body {
+    background: #111111 !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .lab-print-root,
+  .lab-print-root * {
+    visibility: visible !important;
+  }
+
+  .lab-print-root {
+    display: block !important;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    color: #ffeee9;
+    background: #111111;
+  }
+
+  .lab-print-category {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-lab-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
