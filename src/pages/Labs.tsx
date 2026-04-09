@@ -1,4 +1,5 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useRef } from "react";
+import { createPortal, flushSync } from "react-dom";
 import { Search, Filter, Download, Loader2 } from "lucide-react";
 import { LabResult } from "@/data/mockLabs";
 import LabCard from "@/components/LabCard";
@@ -85,12 +86,20 @@ const getCategoryForResult = (result: LabResult): string => {
   return matchedCategory?.[0] ?? "metabolic";
 };
 
+const waitNextPaint = (): Promise<void> =>
+  new Promise((resolve) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => resolve());
+    });
+  });
+
 export default function LabsPage() {
   const [activeCategory, setActiveCategory] = useState("all");
   const [search, setSearch] = useState("");
   const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
   const [isPrintMode, setIsPrintMode] = useState(false);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const exportInFlightRef = useRef(false);
   const { userData } = useAuthStore();
   const patientId = userData?.id ? Number(userData.id) : undefined;
 
@@ -163,21 +172,34 @@ export default function LabsPage() {
   }, []);
 
   const handleExportPdf = useCallback(async () => {
-    if (isExportingPdf) {
+    if (exportInFlightRef.current) {
       return;
     }
+    exportInFlightRef.current = true;
 
-    setIsExportingPdf(true);
+    flushSync(() => {
+      setIsExportingPdf(true);
+    });
+    await waitNextPaint();
+
+    flushSync(() => {
+      setIsPrintMode(true);
+    });
+    await new Promise<void>((resolve) => {
+      window.setTimeout(resolve, 100);
+    });
+
     try {
       await labResultsPdfExportService.exportLabResultsPdf({
-        onBeforePrint: () => setIsPrintMode(true),
+        onBeforePrint: () => {},
         onAfterPrint: () => setIsPrintMode(false),
         fileName: "PURE-Executive-Health-Portal.pdf",
       });
     } finally {
+      exportInFlightRef.current = false;
       setIsExportingPdf(false);
     }
-  }, [isExportingPdf]);
+  }, []);
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -306,22 +328,29 @@ export default function LabsPage() {
         </div>
       )}
 
-      {isExportingPdf && (
-        <div
-          className="fixed inset-0 z-[1000] flex items-center justify-center"
-          style={{ background: "rgba(17,17,17,0.72)", backdropFilter: "blur(2px)" }}
-        >
+      {typeof document !== "undefined" &&
+        isExportingPdf &&
+        createPortal(
           <div
-            className="glass-card px-6 py-5 flex flex-col items-center gap-3"
-            style={{ border: "1px solid rgba(135,216,220,0.25)" }}
+            className="fixed inset-0 flex items-center justify-center"
+            style={{
+              zIndex: 2147483646,
+              background: "rgba(17,17,17,0.72)",
+              backdropFilter: "blur(2px)",
+            }}
           >
-            <LoadingIcon />
-            <p className="text-sm font-medium" style={{ color: COLORS.textLight }}>
-              Preparing your PDF...
-            </p>
-          </div>
-        </div>
-      )}
+            <div
+              className="glass-card px-6 py-5 flex flex-col items-center gap-3"
+              style={{ border: "1px solid rgba(135,216,220,0.25)" }}
+            >
+              <LoadingIcon />
+              <p className="text-sm font-medium" style={{ color: COLORS.textLight }}>
+                Preparing your PDF...
+              </p>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
