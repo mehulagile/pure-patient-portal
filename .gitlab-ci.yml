@@ -1,0 +1,647 @@
+default:
+  tags:
+    - GitlabRunner
+
+stages:
+  - env_setup
+  - build
+  #- lint
+  #- sonar_analysis
+  - push
+  - deploy
+#########################################
+variables:
+#######################################################################
+#  variables Use only for cicd, project variables useing with vault   #
+#######################################################################
+  ## No Change ##
+  REMOTE_SERVER: 192.168.4.10
+  REMOTE_USER: docker
+  REMOTE_PASS: $SSH_PASSWORD
+  REMOTE_PROJECT_PATH: "/opt/DockerHomeNAS/Gitlab-cicd/$PROJECT_NAME"  #create manually
+  VAULTTOKEN: $VAULTTOKEN
+  VAULT_ADDR: http://192.168.4.10:8200
+  DOCKER_REGISTRY: https://reg-harbor.agiletechnologies.in
+  DOCKER_COMPOSE_FILE_PATH: "./docker-compose.yml"
+  SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+  GIT_DEPTH: "0"
+  SONAR_HOST_URL: "https://sonarqube.agiletechnologies.in" # Update with your SonarQube server URL
+  ## Every Project wise Change ## 
+  PROJECT_NAME: reactjs-pureai-patient-portal
+  VAULT_DEV_PATH_BACKEND: kv/pureai-providers/react-patient-portal/dev
+  VAULT_DEV_PATH_FRONTEND: 
+  
+  #BACKEND
+  TAG: latest
+  #DOCKER_BUILD_IMAGE_BACKEND: reg-harbor.agiletechnologies.in/dealdesk-backend/dealdesk-backend
+  DOCKER_BUILD_IMAGE_BACKEND: reactjs-pureai-patient-portal
+  #FRONTEND
+  DOCKER_BUILD_IMAGE_FRONTEND:
+  
+  #Soanar_cread
+  #SONAR_LOGIN: "user"
+  #SONAR_PASSWORD: "password"
+#####
+
+image: reg-harbor.agiletechnologies.in/docker-20/docker-20:latest
+##################################################
+# ENV SETUP
+############################################################
+env_setup:
+  stage: env_setup
+  before_script:
+    - apk add --no-cache curl unzip jq
+  script:
+    - echo "Downloading Vault CLI..."
+    - curl -o vault.zip http://agiletechnologies.in/vault_1.15.4_linux_amd64.zip
+    - unzip -o vault.zip
+    - chmod +x vault
+    - mv vault /usr/local/bin/vault
+    - vault --version
+    #
+    - echo "Login to Vault"
+    - vault login -method=token "$VAULTTOKEN"
+
+    - echo "Fetching backend env"
+    - vault kv get -format=json $VAULT_DEV_PATH_BACKEND > backend.json
+    - jq -r '.data.data | to_entries[] | "\(.key)=\(.value)"' backend.json > .env
+
+    # - echo "Fetching frontend env"
+    # - vault kv get -format=json $VAULT_DEV_PATH_FRONTEND > frontend.json
+    # - jq -r '.data.data | to_entries[] | "\(.key)=\(.value)"' frontend.json > apps/client/.env
+    # - echo "Verify env files"
+    
+    - ls -lh .env
+    #- ls -lh apps/client/.env
+  artifacts:
+    paths:
+      - .env
+      #- apps/client/.env
+  only:
+    - master
+
+############################################################
+# BUILD
+############################################################
+build_backend:
+  stage: build
+  dependencies:
+    - env_setup
+  script:
+    - echo "Login to registry"
+    - echo "$REGPASSWORD" | docker login $DOCKER_REGISTRY -u gitlabcicd --password-stdin
+    - echo "Checking backend env"
+    #- cat apps/server/.env
+    #- docker build --no-cache -t ${DOCKER_BUILD_IMAGE_BACKEND} -f docker/Dockerfile.server .
+    - docker build --no-cache -t ${DOCKER_BUILD_IMAGE_BACKEND} .
+    - docker tag $DOCKER_BUILD_IMAGE_BACKEND reg-harbor.agiletechnologies.in/$DOCKER_BUILD_IMAGE_BACKEND/$DOCKER_BUILD_IMAGE_BACKEND:$TAG
+  only:
+    - master
+
+
+# build_frontend:
+#   stage: build
+#   dependencies:
+#     - env_setup
+#   script:
+#     - echo "Login to registry"
+#     - echo "$REGPASSWORD" | docker login $DOCKER_REGISTRY -u gitlabcicd --password-stdin
+#     - echo "Checking frontend env"
+#     #- cat apps/client/.env
+#     - docker build --no-cache -t ${DOCKER_BUILD_IMAGE_FRONTEND} -f docker/Dockerfile.client .
+#   only:
+#     - cicd
+############################################################
+# LINT
+############################################################
+
+# eslint_backend:
+#   stage: lint
+#   script:
+#     - docker run ${DOCKER_BUILD_IMAGE_BACKEND} npm run lint
+#   only:
+#     #- cicd
+#     - master
+
+
+# prettier_backend:
+#   stage: lint
+#   script:
+#     - docker run ${DOCKER_BUILD_IMAGE_BACKEND} npm run prettier
+#   only:
+#     #- cicd
+#     - master
+
+
+# eslint_frontend:
+#   stage: lint
+#   script:
+#     - docker run ${DOCKER_BUILD_IMAGE_FRONTEND} npm run lint
+#   only:
+#     - cicd
+
+
+# prettier_frontend:
+#   stage: lint
+#   script:
+#     - docker run ${DOCKER_BUILD_IMAGE_FRONTEND} npm run prettier
+#   only:
+#     - cicd
+
+
+# sonar_analysis:
+#   stage: sonar_analysis
+#   #image: openjdk:11-jdk-slim
+#   #image: eclipse-temurin:21-jdk
+#   image: reg-harbor.agiletechnologies.in/eclipse-temurin-21-jdk/eclipse-temurin-21-jdk:latest
+#   before_script:
+#     #- apt-get update && apt-get install -y curl unzip jq
+#     #- curl -L -o /builds/root/sonar-scanner-cli.zip https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-6.2.1.4610-linux-x64.zip
+#     - curl -L -o /builds/root/sonar-scanner-cli.zip http://agiletechnologies.in/sonar-scanner-cli-6.2.1.4610-linux-x64.zip
+#     - unzip -o /builds/root/sonar-scanner-cli.zip -d /builds/root/
+#     - ls /builds/root/sonar-scanner-6.2.1.4610-linux-x64
+#     - export PATH="/builds/root/sonar-scanner-6.2.1.4610-linux-x64/bin:$PATH"
+#     - export JAVA_HOME=/usr/lib/jvm/java-11-openjdk
+#     - export PATH=$JAVA_HOME/bin:$PATH
+#     - java -version
+#     - sonar-scanner --version
+#   script:
+#     - |
+#       sonar-scanner \
+#         -Dsonar.host.url=https://sonarqube.agiletechnologies.in \
+#         -Dsonar.login=handwriting \
+#         -Dsonar.password="handwriting" \
+#         -Dsonar.projectKey=node-handwriting-backend-master \
+#         -Dsonar.sources=. \
+#         -Dsonar.language=js \
+#         -Dsonar.sourceEncoding=UTF-8 \
+#         -Dsonar.exclusions=node_modules/** \
+#         -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info \
+#         -X
+#   only:
+#     - cicd
+
+############################################################
+# PUSH
+############################################################
+
+push_job:
+  stage: push
+  script:
+    - echo "Login to registry"
+    - echo "$REGPASSWORD" | docker login $DOCKER_REGISTRY -u gitlabcicd --password-stdin
+    - echo "Push images"
+    #- docker push $DOCKER_BUILD_IMAGE_BACKEND:$TAG
+    - docker push reg-harbor.agiletechnologies.in/$DOCKER_BUILD_IMAGE_BACKEND/$DOCKER_BUILD_IMAGE_BACKEND:$TAG
+  only:
+    #- cicd
+    - master
+
+############################################################
+# DEPLOY WITH PASSWORD
+############################################################
+# deploy_job:
+#   stage: deploy
+#   image: reg-harbor.agiletechnologies.in/eclipse-temurin-21-jdk/eclipse-temurin-21-jdk:latest
+#   #before_script:
+#   # - apt-get update && apt-get install -y curl unzip jq sshpass
+  
+#   # image: alpine:3.20.9
+#   # before_script:
+#   #   - apk add --no-cache sshpass
+#   script: 
+#   - echo "Deploying Docker container to remote server..."
+#   - |
+#     # Ensure the project directory exists on the remote server
+#     sshpass -p $REMOTE_PASS ssh -o StrictHostKeyChecking=no $REMOTE_USER@$REMOTE_SERVER "mkdir -p $REMOTE_PROJECT_PATH && pwd"
+#   - |
+#     # Copy the docker-compose.yml to the remote server
+#     sshpass -p $REMOTE_PASS scp $DOCKER_COMPOSE_FILE_PATH $REMOTE_USER@$REMOTE_SERVER:$REMOTE_PROJECT_PATH/docker-compose.yml
+#   - |
+#     ## SSH into the remote server and deploy the application
+#     sshpass -p $REMOTE_PASS ssh -o StrictHostKeyChecking=no $REMOTE_USER@$REMOTE_SERVER << EOF
+#       # Pull the Docker image on the remote server
+#       ##docker pull $DOCKER_PUSH_IMAGE
+#       # Navigate to the directory containing the docker-compose.yml file
+#       cd $REMOTE_PROJECT_PATH
+#       pwd
+#       echo "Deployment directory confirmed"
+#       echo "$REGPASSWORD" | docker login $DOCKER_REGISTRY -u gitlabcicd --password-stdin
+#       # Restart the application with Docker Compose
+#       #docker-compose down
+#       #docker-compose up -d --build
+#       #docker-compose restart
+#       docker compose down
+#       docker compose pull
+#       docker compose up -d --force-recreate --remove-orphans
+#       docker image prune -f
+#     EOF
+#   only:
+#   - cicd # Only run this job on the 'cicd' branch
+# #################################################################
+# #                   DEPLOY WITH SSH KEY                         #   
+# #################################################################
+deploy_job:
+  stage: deploy
+  image: reg-harbor.agiletechnologies.in/eclipse-temurin-21-jdk/eclipse-temurin-21-jdk:latest
+  
+  before_script:
+    - mkdir -p ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" | base64 -d | tr -d '\r' > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H $REMOTE_SERVER >> ~/.ssh/known_hosts
+  
+  # script:
+  #   - echo "Deploying Docker container to remote server..."
+
+  #   - |
+  #     # Create project directory on remote server
+  #     ssh $REMOTE_USER@$REMOTE_SERVER "mkdir -p $REMOTE_PROJECT_PATH && pwd"
+  #     ssh $REMOTE_USER@$REMOTE_SERVER "rm -f $REMOTE_PROJECT_PATH/docker-compose.yml"
+
+  #   - |
+  #     # Copy docker-compose file
+  #     scp $DOCKER_COMPOSE_FILE_PATH $REMOTE_USER@$REMOTE_SERVER:$REMOTE_PROJECT_PATH/docker-compose.yml
+
+  #   - |
+  #     # Deploy application
+  #     ssh $REMOTE_USER@$REMOTE_SERVER << EOF
+  #       cd $REMOTE_PROJECT_PATH
+  #       pwd
+  #       echo "Deployment directory confirmed"
+  #       echo "$REGPASSWORD" | docker login $DOCKER_REGISTRY -u gitlabcicd --password-stdin
+  #       docker compose down
+  #       docker compose pull
+  #       docker compose up -d --force-recreate --remove-orphans
+  #       docker image prune -f
+  #     EOF
+  script:
+  - echo "Deploying Docker container to remote server..."
+
+  - |
+    # Create project directory on remote server
+    ssh $REMOTE_USER@$REMOTE_SERVER "mkdir -p $REMOTE_PROJECT_PATH && pwd"
+
+  - |
+    # Stop existing containers (before updating compose file)
+    ssh $REMOTE_USER@$REMOTE_SERVER "cd $REMOTE_PROJECT_PATH && docker compose down || true"
+
+  - |
+    # Copy docker-compose file (auto overwrite)
+    scp $DOCKER_COMPOSE_FILE_PATH $REMOTE_USER@$REMOTE_SERVER:$REMOTE_PROJECT_PATH/docker-compose.yml
+
+  - |
+    # Deploy application
+    ssh $REMOTE_USER@$REMOTE_SERVER << EOF
+      cd $REMOTE_PROJECT_PATH
+      pwd
+      echo "Deployment directory confirmed"
+
+      #echo "$REGPASSWORD" | docker login $DOCKER_REGISTRY -u gitlabcicd --password-stdin
+
+      docker compose pull
+      docker compose up -d --force-recreate --remove-orphans
+      #docker image prune -f
+    EOF
+
+  only:
+    #- cicd
+    - master
+# cleanup:
+#   stage: cleanup
+#   script:
+#     - echo "Full Docker cleanup..."
+#     - docker system prune -f
+#     - docker builder prune -f
+#     - docker image prune -f
+#     - docker volume prune -f
+#   when: always    
+
+#############################################################################################################
+#                                 Singel Project CICD DEPLOYMENT                                            #
+#                                 Donot Remove                                                              # 
+#                                                                                                           #
+#                                                                                                           #
+#                                                                                                           # 
+#############################################################################################################
+# default:
+#   tags:
+#     - GitlabRunner
+# stages:
+# - env_setup_backend
+# - env_setup_fronted
+# #- test_mask
+# - build_backend
+# - prettier_backend
+# - eslint_backend
+# #
+# - build_fronted
+# - prettier_fronted
+# - eslint_fronted
+# #- sonar_analysis
+# - push
+# - deploy
+
+# variables:
+#   #  No change 
+#   REMOTE_SERVER: 192.168.3.190
+#   REMOTE_USER: gitdeploy
+#   REMOTE_PASS: $SSH_PASSWORD
+#   REMOTE_PROJECT_PATH: "/opt/$PROJECT_NAME"  #create manually
+#   VAULTTOKEN: $VAULTTOKEN
+#   VAULT_ADDR: http://192.168.4.10:8200
+#   DOCKER_REGISTRY: https://reg-harbor.agiletechnologies.in
+#   DOCKER_COMPOSE_FILE_PATH: "docker/docker-compose.yml"
+#   SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+#   GIT_DEPTH: "0"
+#   SONAR_HOST_URL: "https://sonarqube.agiletechnologies.in" # Update with your SonarQube server URL
+#   #Change requare 
+#   PROJECT_NAME: nx-dealdesk
+#   VAULT_DEV_PATH_BACKEND: kv/dealdesk/Backend
+#   VAULT_DEV_PATH_FRONTEND: kv/dealdesk/Frontend
+#   #BACKEND
+#   DOCKER_BUILD_IMAGE_BACKEND: reg-harbor.agiletechnologies.in/dealdesk-backend/dealdesk-backend
+#   DOCKER_PUSH_IMAGE_BACKEND: reg-harbor.agiletechnologies.in/dealdesk-backend/dealdesk-backend:latest
+#   #FRONTEND
+#   DOCKER_BUILD_IMAGE_FRONTEND: reg-harbor.agiletechnologies.in/dealdesk-frontend/dealdesk-frontend
+#   DOCKER_PUSH_IMAGE_FRONTEND: reg-harbor.agiletechnologies.in/dealdesk-frontend/dealdesk-frontend:latest
+#   #Soanar_cread
+#   #SONAR_LOGIN: "user"
+#   #SONAR_PASSWORD: "password"
+#   #############################################################################################################################
+# #image: docker:20
+# #image: docker:25-dind
+# image: reg-harbor.agiletechnologies.in/docker-20/docker-20:latest
+# before_script:  
+# - echo "Logging into Docker registry..."
+# ##- apk --no-cache add curl unzip jq openssh-client
+# #- mkdir -p ~/.ssh
+# #- ssh-keyscan -H $REMOTE_SERVER >> ~/.ssh/known_hosts
+
+# env_setup_backend:
+#   stage: env_setup_backend
+#   script:
+#   # With gitlab masked env 
+#   - echo "Downloading and extracting Vault CLI..."
+#   #- curl -o vault.zip https://releases.hashicorp.com/vault/1.15.4/vault_1.15.4_linux_amd64.zip
+#   - curl -o vault.zip http://agiletechnologies.in/vault_1.15.4_linux_amd64.zip
+#   - unzip -o vault.zip
+#   - chmod +x vault
+#   - mv vault /usr/local/bin/vault
+#   - export PATH=$PATH:/usr/local/bin
+#   - vault --version
+#   - echo "Fetching environment variables from Vault..."
+#   - echo "Configuring Vault connection..."
+#   - vault login -method=token "$VAULTTOKEN"
+#   - vault kv get -format=json $VAULT_DEV_PATH_BACKEND > vault.json
+#   - jq -r '.data.data | to_entries[] | "\(.key)=\(.value)"' vault.json > apps/server/.env
+#   #- jq -r '.data.data | to_entries | map("\(.key)=\(.value)")[]' vault.json > apps/server/.env
+#   #- echo "$vaultOutput" | jq -r '.data.data | to_entries | map("\(.key)=\(.value)")[]' > apps/server/.env
+#   - echo "pwd commadn:"
+#   - pwd
+#   - ls -la apps/server
+#   - echo "Generated .env file:"
+#   #- If you want to see envirement then uncomment below line  
+#   #- cat apps/server/.env
+#   artifacts:
+#     paths:
+#     - apps/server/.env
+
+# env_setup_fronted:
+#   stage: env_setup_fronted
+#   script:
+#   # With gitlab masked env 
+#   - echo "Downloading and extracting Vault CLI..."
+#   #- curl -o vault.zip https://releases.hashicorp.com/vault/1.15.4/vault_1.15.4_linux_amd64.zip
+#   - curl -o vault.zip http://agiletechnologies.in/vault_1.15.4_linux_amd64.zip
+#   - unzip -o vault.zip
+#   - chmod +x vault
+#   - mv vault /usr/local/bin/vault
+#   - export PATH=$PATH:/usr/local/bin
+#   - vault --version
+#   - echo "Fetching environment variables from Vault..."
+#   - echo "Configuring Vault connection..."
+#   - vault login -method=token "$VAULTTOKEN"
+#   - vault kv get -format=json $VAULT_DEV_PATH_FRONTEND > vault.json
+#   - jq -r '.data.data | to_entries[] | "\(.key)=\(.value)"' vault.json > apps/client/.env
+#   #- jq -r '.data.data | to_entries | map("\(.key)=\(.value)")[]' vault.json > apps/client/.env
+#   #- echo "$vaultOutput" | jq -r '.data.data | to_entries | map("\(.key)=\(.value)")[]' > /apps/client/.env
+#   - echo "Generated .env file:"
+#   #- If you want to see envirement then uncomment below line 
+#   #- cat /apps/client/.env
+#   artifacts:
+#     paths:
+#     - apps/client/.env    
+    
+# # test_mask:
+# #   stage: env-setup
+# #   script:
+# #     - echo "Testing masked variable"
+# #     - echo "$REGPASSWORD"
+# #     - echo "$VAULTTOKEN"
+# #     - echo "$SSH_PASSWORD" 
+# #   only:
+# #     - cicd
+            
+# build_backend:
+# #build_job:
+#   stage: build_backend
+#   dependencies:
+#     - env_setup_backend
+#   script:
+#   - echo "Login to registry"
+#   - echo "$REGPASSWORD" | docker login $DOCKER_REGISTRY -u gitlabcicd --password-stdin
+#   - echo "Building Docker image..."
+#   #- cp apps/server/.env .env
+#   - pwd
+#   - cat apps/server/.env
+#   #- ls -la .env
+#   #- docker build -t $DOCKER_BUILD_IMAGE .
+#   - docker build --no-cache -t ${DOCKER_BUILD_IMAGE_BACKEND} -f docker/Dockerfile.server .
+#   only:
+#   - cicd
+
+# prettier_backend:
+#   stage: prettier_backend
+#   script:
+#   - echo "Running Prettier..."
+#   - docker run ${DOCKER_BUILD_IMAGE_BACKEND} npm run prettier
+#   only:
+#   - cicd
+
+# eslint_backend:
+#   stage: eslint_backend
+#   script:
+#   - echo "Running ESLint..."
+#   - docker run ${DOCKER_BUILD_IMAGE_BACKEND} npm run lint
+#   only:
+#   - cicd
+
+# build_fronted:
+# #build_job:
+#   stage: build_fronted
+#   dependencies:
+#     - env_setup_fronted
+#   script:
+#   - echo "Login to registry"
+#   - echo "$REGPASSWORD" | docker login $DOCKER_REGISTRY -u gitlabcicd --password-stdin
+#   - echo "Building Docker image..."
+#   #- cp apps/client/.env .env
+#   #- ls -la .env
+#   - pwd
+#   - cat apps/client/.env
+#   #- ls -la .env
+#   #- cat apps/clent/.env
+#   #- docker build -t $DOCKER_BUILD_IMAGE .
+#   - docker build --no-cache -t ${DOCKER_BUILD_IMAGE_FRONTEND} -f docker/Dockerfile.client .
+#   only:
+#   - cicd
+
+# prettier_fronted:
+#   stage: prettier_fronted
+#   script:
+#   - echo "Running Prettier..."
+#   - docker run ${DOCKER_BUILD_IMAGE_FRONTEND} npm run prettier
+#   only:
+#   - cicd
+
+# eslint_fronted:
+#   stage: eslint_fronted
+#   script:
+#   - echo "Running ESLint..."
+#   - docker run ${DOCKER_BUILD_IMAGE_FRONTEND} npm run lint
+#   only:
+#   - cicd  
+
+# sonar_analysis:
+#   stage: sonar_analysis
+#   #image: openjdk:11-jdk-slim
+#   #image: eclipse-temurin:21-jdk
+#   image: reg-harbor.agiletechnologies.in/eclipse-temurin-21-jdk/eclipse-temurin-21-jdk:latest
+#   before_script:
+#     #- apt-get update && apt-get install -y curl unzip jq
+#     #- curl -L -o /builds/root/sonar-scanner-cli.zip https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-6.2.1.4610-linux-x64.zip
+#     - curl -L -o /builds/root/sonar-scanner-cli.zip http://agiletechnologies.in/sonar-scanner-cli-6.2.1.4610-linux-x64.zip
+#     - unzip -o /builds/root/sonar-scanner-cli.zip -d /builds/root/
+#     - ls /builds/root/sonar-scanner-6.2.1.4610-linux-x64
+#     - export PATH="/builds/root/sonar-scanner-6.2.1.4610-linux-x64/bin:$PATH"
+#     - export JAVA_HOME=/usr/lib/jvm/java-11-openjdk
+#     - export PATH=$JAVA_HOME/bin:$PATH
+#     - java -version
+#     - sonar-scanner --version
+#   script:
+#     - |
+#       sonar-scanner \
+#         -Dsonar.host.url=https://sonarqube.agiletechnologies.in \
+#         -Dsonar.login=handwriting \
+#         -Dsonar.password="handwriting" \
+#         -Dsonar.projectKey=node-handwriting-backend-master \
+#         -Dsonar.sources=. \
+#         -Dsonar.language=js \
+#         -Dsonar.sourceEncoding=UTF-8 \
+#         -Dsonar.exclusions=node_modules/** \
+#         -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info \
+#         -X
+#   only:
+#     - cicd
+# ###########################
+
+# push_job:
+#   stage: push
+#   script:
+#   - echo "Login to registry"
+#   - echo "$REGPASSWORD" | docker login $DOCKER_REGISTRY -u gitlabcicd --password-stdin
+#   - echo "Pushing image"
+#   - docker push $DOCKER_PUSH_IMAGE_BACKEND
+#   - docker push $DOCKER_PUSH_IMAGE_FRONTEND
+#   after_script:
+#    - echo "Cleaning Docker cache..."
+#    - docker container prune -f
+#    - docker image prune -af
+#    - docker volume prune -f
+#    - docker builder prune -af
+#   only:
+#   - cicd
+
+# ##############################################
+# ##############################################
+# #                   SSH PASSWORD             #
+# ##############################################    
+# deploy_job:
+#   stage: deploy
+#   #image: openjdk:11-jdk-slim
+#   #image: eclipse-temurin:21-jdk
+#   image: reg-harbor.agiletechnologies.in/eclipse-temurin-21-jdk/eclipse-temurin-21-jdk:latest
+#   #before_script:
+#   #- apt-get update && apt-get install -y curl unzip jq sshpass
+#   script: 
+#   - echo "Deploying Docker container to remote server..."
+#   - |
+#     # Ensure the project directory exists on the remote server
+#     sshpass -p $REMOTE_PASS ssh -o StrictHostKeyChecking=no $REMOTE_USER@$REMOTE_SERVER "mkdir -p $REMOTE_PROJECT_PATH && pwd"
+#   - |
+#     # Copy the docker-compose.yml to the remote server
+#     sshpass -p $REMOTE_PASS scp $DOCKER_COMPOSE_FILE_PATH $REMOTE_USER@$REMOTE_SERVER:$REMOTE_PROJECT_PATH/docker-compose.yml
+#   - |
+#     ## SSH into the remote server and deploy the application
+#     sshpass -p $REMOTE_PASS ssh -o StrictHostKeyChecking=no $REMOTE_USER@$REMOTE_SERVER << EOF
+#       # Pull the Docker image on the remote server
+#       ##docker pull $DOCKER_PUSH_IMAGE
+#       # Navigate to the directory containing the docker-compose.yml file
+#       cd $REMOTE_PROJECT_PATH
+#       pwd
+#       echo "Deployment directory confirmed"
+#       echo "$REGPASSWORD" | docker login $DOCKER_REGISTRY -u gitlabcicd --password-stdin
+#       # Restart the application with Docker Compose
+#       #docker-compose down
+#       #docker-compose up -d --build
+#       #docker-compose restart
+#       docker compose down
+#       docker compose pull
+#       docker compose up -d --force-recreate --remove-orphans
+#       docker image prune -f
+#     EOF
+#   only:
+#   - cicd # Only run this job on the 'cicd' branch
+# ###################################################################
+# #                             SSH KEY                             #   
+# ###################################################################
+# deploy_job:
+#   stage: deploy
+#   image: reg-harbor.agiletechnologies.in/eclipse-temurin-21-jdk/eclipse-temurin-21-jdk:latest
+  
+#   before_script:
+#     - mkdir -p ~/.ssh
+#     - echo "$SSH_PRIVATE_KEY" | base64 -d | tr -d '\r' > ~/.ssh/id_rsa
+#     - chmod 600 ~/.ssh/id_rsa
+#     - ssh-keyscan -H $REMOTE_SERVER >> ~/.ssh/known_hosts
+  
+#   script:
+#     - echo "Deploying Docker container to remote server..."
+
+#     - |
+#       # Create project directory on remote server
+#       ssh $REMOTE_USER@$REMOTE_SERVER "mkdir -p $REMOTE_PROJECT_PATH && pwd"
+
+#     - |
+#       # Copy docker-compose file
+#       scp $DOCKER_COMPOSE_FILE_PATH $REMOTE_USER@$REMOTE_SERVER:$REMOTE_PROJECT_PATH/docker-compose.yml
+
+#     - |
+#       # Deploy application
+#       ssh $REMOTE_USER@$REMOTE_SERVER << EOF
+#         cd $REMOTE_PROJECT_PATH
+#         pwd
+#         echo "Deployment directory confirmed"
+#         echo "$REGPASSWORD" | docker login $DOCKER_REGISTRY -u gitlabcicd --password-stdin
+#         #docker-compose down  
+#         #docker-compose up -d --build
+#         #docker-compose restart
+#         docker compose down
+#         docker compose pull
+#         docker compose up -d --force-recreate --remove-orphans
+#         docker image prune -f
+#       EOF
+
+#   only:
+#     - cicd

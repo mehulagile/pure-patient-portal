@@ -4,6 +4,7 @@ import { ShieldAlert, ShieldCheck } from "lucide-react";
 import { COLORS } from "@/lib/colors";
 import { authAPI } from "@/services/auth";
 import { useAuthStore } from "@/services/authStore";
+import { bootstrapNotifications } from "@/services/notifications";
 import toast from "react-hot-toast";
 
 const OTP_LOCK_PREFIX = "otp_locked_session";
@@ -11,7 +12,7 @@ const OTP_LOCK_PREFIX = "otp_locked_session";
 export default function OtpPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { authSuccess } = useAuthStore((state) => state.actions);
+  const { authSuccess, updateFcmToken } = useAuthStore((state) => state.actions);
 
   const pendingLoginData = location.state?.pendingLoginData;
   const otpSessionKey = pendingLoginData
@@ -107,6 +108,25 @@ export default function OtpPage() {
         email: verifiedEmail,
         accessToken: verifiedAccessToken,
       });
+
+      void bootstrapNotifications()
+        .then((fcmToken: string | null) => {
+          if (!fcmToken) {
+            console.warn("FCM token not generated. Notification permission may be denied.");
+            return;
+          }
+
+          updateFcmToken(fcmToken);
+          console.info("FCM token:", fcmToken);
+        })
+        .catch((notificationError: unknown) => {
+          const message =
+            notificationError instanceof Error
+              ? notificationError.message
+              : "Notification bootstrap failed";
+          console.warn(message);
+        });
+
       toast.success(response?.message || "Login entirely successful!");
       navigate("/dashboard");
     } catch (error: unknown) {

@@ -37,6 +37,27 @@ npm run dev
 open http://localhost:5173
 ```
 
+## Firebase Notifications Setup
+
+1. Create a Firebase project and enable **Cloud Messaging**.
+2. In Firebase Console, create a **Web Push certificate key pair** and copy the VAPID key.
+3. Add these environment variables in `.env`:
+
+```bash
+VITE_FIREBASE_API_KEY=
+VITE_FIREBASE_AUTH_DOMAIN=
+VITE_FIREBASE_PROJECT_ID=
+VITE_FIREBASE_STORAGE_BUCKET=
+VITE_FIREBASE_MESSAGING_SENDER_ID=
+VITE_FIREBASE_APP_ID=
+VITE_FIREBASE_VAPID_KEY=
+```
+
+4. Keep `public/firebase-messaging-sw.js` Firebase config in sync with the same project values.
+5. On app start, the project now initializes Firebase messaging, requests notification permission, and generates an FCM token.
+
+Use `bootstrapNotifications()` result in your auth/profile flow to send the FCM token to your backend for targeted push notifications.
+
 ## Project Structure
 
 ```

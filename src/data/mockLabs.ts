@@ -14,6 +14,14 @@ export interface LabResult {
   date: string;
   status: "normal" | "high" | "low" | "critical";
   abnormal_status?: string;
+  result_history?: Array<{
+    test_performed?: string;
+    date?: string;
+    value: string | number;
+    normalMin?: number;
+    normalMax?: number;
+    status?: "normal" | "high" | "low" | "critical";
+  }>;
 }
 
 export interface LabPanel {

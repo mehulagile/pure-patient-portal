@@ -9,6 +9,7 @@ export default defineConfig({
   plugins: [react(), tailwind()],
   server: {
     host: true,
+    port: 5190,
     allowedHosts: ["reactjs-pureai-patient-portal.agiletechnologies.in"],
   },
   resolve: {

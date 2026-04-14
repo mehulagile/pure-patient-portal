@@ -104,15 +104,9 @@ export default function Sidebar() {
           <div className="flex items-center gap-3">
             <div
               className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold"
-              style={{ background: "linear-gradient(135deg, #1e2d56, #2a3d6e)", color: COLORS.primary, border: `1px solid ${COLORS.primaryLight}` }}
+              style={{ background: "rgba(255,255,255,0.04)", border: `1px solid ${COLORS.primaryLight}` }}
             >
-              {userData?.name
-                ? userData.name
-                    .split(" ")
-                    .map((n: string) => n[0])
-                    .join("")
-                    .toUpperCase()
-                : patient.avatarInitials}
+              <img src="/pure-logo.png" alt="PURE AI" className="w-6 h-6 object-contain" />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium truncate" style={{ color: COLORS.textLight }}>

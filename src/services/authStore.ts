@@ -6,7 +6,7 @@ export type UserData = {
   name: string;
   email: string;
   accessToken: string;
-  [key: string]: any;
+  fcmToken?: string;
 };
 
 export type AuthStore = {
@@ -16,6 +16,7 @@ export type AuthStore = {
   actions: {
     loaderChange: (status: boolean) => void;
     authSuccess: (userData: UserData) => void;
+    updateFcmToken: (token: string) => void;
     authFail: () => void;
     logout: () => void;
   };
@@ -52,6 +53,17 @@ export const useAuthStore = create<AuthStore>((set) => ({
       localStorage.setItem(LocalStorageKeys.accessToken, JSON.stringify(userData.accessToken));
       localStorage.setItem(LocalStorageKeys.user, JSON.stringify(userData));
       set({ userData, isLoggedIn: true });
+    },
+    updateFcmToken: (token) => {
+      set((state) => {
+        if (!state.userData) {
+          return state;
+        }
+
+        const updatedUserData: UserData = { ...state.userData, fcmToken: token };
+        localStorage.setItem(LocalStorageKeys.user, JSON.stringify(updatedUserData));
+        return { userData: updatedUserData };
+      });
     },
     authFail: () => {
       localStorage.removeItem(LocalStorageKeys.accessToken);
